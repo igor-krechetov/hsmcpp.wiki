@@ -2,17 +2,17 @@
 TODO
 
 # API list
-* [(constructor)](https://github.com/igor-krechetov/hsmcpp/wiki/API#constructor)
-* [(destructor)](https://github.com/igor-krechetov/hsmcpp/wiki/API#destructor)
-* [initialize](https://github.com/igor-krechetov/hsmcpp/wiki/API#initialize)
+* [(constructor)](#constructor)
+* [(destructor)](#destructor)
+* [initialize](#initialize)
 * [registerState](#registerstate)
-* [registerSubstate](https://github.com/igor-krechetov/hsmcpp/wiki/API#registersubstate)
-* [registerTransition](https://github.com/igor-krechetov/hsmcpp/wiki/API#registertransition)
-* [getCurrentState](https://github.com/igor-krechetov/hsmcpp/wiki/API#getcurrentstate)
-* [transitionEx](https://github.com/igor-krechetov/hsmcpp/wiki/API#transitionex)
-* [transition](https://github.com/igor-krechetov/hsmcpp/wiki/API#transition)
-* [transitionWithQueueClear](https://github.com/igor-krechetov/hsmcpp/wiki/API#transitionwithqueueclear)
-* [isTransitionPossible](https://github.com/igor-krechetov/hsmcpp/wiki/API#istransitionpossible)
+* [registerSubstate](#registersubstate)
+* [registerTransition](#registertransition)
+* [getCurrentState](#getcurrentstate)
+* [transitionEx](#transitionex)
+* [transition](#transition)
+* [transitionWithQueueClear](#transitionwithqueueclear)
+* [isTransitionPossible](#istransitionpossible)
 
 
 # API details

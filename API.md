@@ -2,8 +2,8 @@
 TODO
 
 # API list
-* [(constructor)](https://github.com/igor-krechetov/hsmcpp/wiki/_new#constructor)
-* [(destructor)](https://github.com/igor-krechetov/hsmcpp/wiki/_new#destructor)
+* [(constructor)](https://github.com/igor-krechetov/hsmcpp/wiki/API#constructor)
+* [(destructor)](https://github.com/igor-krechetov/hsmcpp/wiki/API#destructor)
 * TODO
 
 # API details

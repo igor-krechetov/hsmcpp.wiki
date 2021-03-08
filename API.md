@@ -4,7 +4,16 @@ TODO
 # API list
 * [(constructor)](https://github.com/igor-krechetov/hsmcpp/wiki/API#constructor)
 * [(destructor)](https://github.com/igor-krechetov/hsmcpp/wiki/API#destructor)
-* TODO
+* [initialize](https://github.com/igor-krechetov/hsmcpp/wiki/API#initialize)
+* [registerState](https://github.com/igor-krechetov/hsmcpp/wiki/API#registerstate)
+* [registerSubstate](https://github.com/igor-krechetov/hsmcpp/wiki/API#registersubstate)
+* [registerTransition](https://github.com/igor-krechetov/hsmcpp/wiki/API#registertransition)
+* [getCurrentState](https://github.com/igor-krechetov/hsmcpp/wiki/API#getcurrentstate)
+* [transitionEx](https://github.com/igor-krechetov/hsmcpp/wiki/API#transitionex)
+* [transition](https://github.com/igor-krechetov/hsmcpp/wiki/API#transition)
+* [transitionWithQueueClear](https://github.com/igor-krechetov/hsmcpp/wiki/API#transitionwithqueueclear)
+* [isTransitionPossible](https://github.com/igor-krechetov/hsmcpp/wiki/API#istransitionpossible)
+
 
 # API details
 
@@ -21,7 +30,7 @@ Can be created on any thread without limitations, but in general it's recommente
 Since it uses unregisterEventHandler() method of event dispatcher it depends on it's implementation. Some dispatchers require their methods to be called from a single thread.
 General recomendation would be to create and destroy HSM from a single thread.
 
-## bool initialize()
+## initialize
 TODO
 ### parameters
 | Name | Type | Default | Description |
@@ -34,27 +43,27 @@ Returns FALSE in case of an error during HSM initialization. Possible reasons co
 ### thread safety
 Not thread safe.
 
-## void registerState
-  * const HsmStateEnum state
-  * HsmHandlerClass* handler
-  * HsmStateChangedCallbackPtr_t onStateChanged
-  * HsmStateEnterCallbackPtr_t onEntering
-  * HsmStateExitCallbackPtr_t onExiting
-
-  * const HsmStateEnum state
-  * HsmStateChangedCallback_t onStateChanged
-  * HsmStateEnterCallback_t onEntering
-  * HsmStateExitCallback_t onExiting
+## registerState
+TODO
 ### parameters
 | Name | Type | Default | Description |
 |---|:---:|:---|:---|
-|  |  |  | TODO |
-### return value
-TODO
+| state | const HsmStateEnum |  | TODO |
+| handler | HsmHandlerClass* |  | TODO |
+| onStateChanged | HsmStateChangedCallbackPtr_t |  | TODO |
+| onEntering | HsmStateEnterCallbackPtr_t |  | TODO |
+| onExiting | HsmStateExitCallbackPtr_t |  | TODO |
+
+| Name | Type | Default | Description |
+|---|:---:|:---|:---|
+| state | const HsmStateEnum |  | TODO |
+| onStateChanged | HsmStateChangedCallback_t |  | TODO |
+| onEntering | HsmStateEnterCallback_t |  | TODO |
+| onExiting | HsmStateExitCallback_t |  | TODO |
 ### thread safety
 Not thread safe.
 
-## bool registerSubstate
+## registerSubstate
 TODO
 ### parameters
 | Name | Type | Default | Description |
@@ -63,7 +72,7 @@ TODO
 | substate | const HsmStateEnum |  | TODO |
 | isEntryPoint | const bool | false | TODO |
 ### return value
-TODO
+TODO (bool)
 ### thread safety
 Not thread safe.
 
@@ -78,11 +87,7 @@ TODO
 | handler | HsmHandlerClass* | nullptr | TODO |
 | transitionCallback | HsmTransitionCallbackPtr_t | nullptr | TODO |
 | conditionCallback | HsmTransitionConditionCallbackPtr_t | nullptr | TODO |
-### thread safety
-Not thread safe.
 
-## void registerTransition
-### parameters
 | Name | Type | Default | Description |
 |---|:---:|:---|:---|
 | from | const HsmStateEnum |  | TODO |
@@ -90,19 +95,17 @@ Not thread safe.
 | onEvent | const HsmEventEnum |  | TODO |
 | transitionCallback | HsmTransitionCallback_t | nullptr | TODO |
 | conditionCallback | HsmTransitionConditionCallback_t | nullptr | TODO |
-### return value
-TODO
 ### thread safety
 Not thread safe.
 
-## HsmStateEnum getCurrentState()
+## getCurrentState
 TODO
 ### return value
-TODO
+TODO (HsmStateEnum)
 ### thread safety
 Not thread safe.
 
-## bool transitionEx
+## transitionEx
 TODO
 ### parameters
 | Name | Type | Default | Description |
@@ -112,11 +115,31 @@ TODO
 | sync | const bool |  | TODO |
 | args | Args... |  | TODO |
 ### return value
-TODO
+TODO (bool)
 ### thread safety
 Safe to call from any thread.
 
-## void transition
+## transition
+TODO
+### parameters
+| Name | Type | Default | Description |
+|---|:---:|:---|:---|
+| event | const HsmEventEnum |  | TODO |
+| args | Args... |  | TODO |
+### thread safety
+Safe to call from any thread.
+
+## transitionWithQueueClear
+TODO
+### parameters
+| Name | Type | Default | Description |
+|---|:---:|:---|:---|
+| event | const HsmEventEnum |  | TODO |
+| args | Args... |  | TODO |
+### thread safety
+Safe to call from any thread.
+
+## isTransitionPossible
 TODO
 ### parameters
 | Name | Type | Default | Description |
@@ -124,30 +147,6 @@ TODO
 | event | const HsmEventEnum |  | TODO |
 | args | Args... |  | TODO |
 ### return value
-TODO
-### thread safety
-Safe to call from any thread.
-
-## void transitionWithQueueClear
-TODO
-### parameters
-| Name | Type | Default | Description |
-|---|:---:|:---|:---|
-| event | const HsmEventEnum |  | TODO |
-| args | Args... |  | TODO |
-### return value
-TODO
-### thread safety
-Safe to call from any thread.
-
-## bool isTransitionPossible
-TODO
-### parameters
-| Name | Type | Default | Description |
-|---|:---:|:---|:---|
-| event | const HsmEventEnum |  | TODO |
-| args | Args... |  | TODO |
-### return value
-TODO
+TODO (bool)
 ### thread safety
 TODO

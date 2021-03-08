@@ -5,7 +5,7 @@ TODO
 * [(constructor)](https://github.com/igor-krechetov/hsmcpp/wiki/API#constructor)
 * [(destructor)](https://github.com/igor-krechetov/hsmcpp/wiki/API#destructor)
 * [initialize](https://github.com/igor-krechetov/hsmcpp/wiki/API#initialize)
-* [registerState](https://github.com/igor-krechetov/hsmcpp/wiki/API#registerstate)
+* [registerState](#registerstate)
 * [registerSubstate](https://github.com/igor-krechetov/hsmcpp/wiki/API#registersubstate)
 * [registerTransition](https://github.com/igor-krechetov/hsmcpp/wiki/API#registertransition)
 * [getCurrentState](https://github.com/igor-krechetov/hsmcpp/wiki/API#getcurrentstate)

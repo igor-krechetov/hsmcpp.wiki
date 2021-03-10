@@ -7,6 +7,7 @@
 Since Finite State Machines (FSM) are just a simple case of HSM, those could be defined too using **hsmcpp**.
 
 Here is an example of a simple HSM which only contains states and transitions:
+
 [[/doc/wiki/wiki_features_transition.png|alt=wiki_features_transition]]
 
 # Events
@@ -108,7 +109,7 @@ Call [transition()](../API#transition) API to trigger a transition.
 hsm.transition(MyEvents::EVENT_1);
 ```
 
-By default transitions are executed asynchronously and it's a recommended way to use them. When multiple events are sent at the same time they will be internally queued and executed sequentially. Potentially it's possbile to have multiple events queued when you need to send a new event which will make previous events obsolete (for example user want to cancel operation). In this case you can use [transitionWithQueueClear()](../API#transitionwithqueueclear) or [transitionEx()](../API#transitionex) to clear pending events:
+By default transitions are executed asynchronously and it's a recommended way to use them. When multiple events are sent at the same time they will be internally queued and executed sequentially. Potentially it's possible to have multiple events queued when you need to send a new event which will make previous events obsolete (for example user want to cancel operation). In this case you can use [transitionWithQueueClear()](../API#transitionwithqueueclear) or [transitionEx()](../API#transitionex) to clear pending events:
 
 ```c++
 hsm.transitionWithQueueClear(MyEvents::EVENT_1);
@@ -121,7 +122,7 @@ Normally if you try to send event which is not handled in current state it will 
 * pending events
 * conditions assigned to transitions
 
-**Note:** it is still possible for HSM to reject your event if after isTransitionPossible() some other thread will manage to trigger another transition be carefull when using it in multithreaded environment.
+**Note:** it is still possible for HSM to reject your event if after isTransitionPossible() some other thread will manage to trigger another transition be careful when using it in multi-threaded environment.
 
 ### Synchronous transitions
 Transitions can be executed synchronously using transitionEx() API. It was added mostly for testing purposes (since async unit tests are a headache) and _is strongly discouraged_ from usage in production code. But if you **really have to** then keep these things in mind:
@@ -130,9 +131,11 @@ Transitions can be executed synchronously using transitionEx() API. It was added
 
 # Substates
 Imagine we have the following state machine:
+
 [[/doc/wiki/wiki_features_substate_fsm_approach.png|alt=wiki_features_substate_fsm_approach]]
 
 In this example EVENT_CANCEL must be added for any state except _StateA_. With increasing complexity of your state machine this can become a signifficant issue for maintainance. So such logic could be simplified using substates:
+
 [[/doc/wiki/wiki_features_substate.png|alt=wiki_features_substate]]
 
 Substates allow states grouping to create a hierarchy inside your state machine. Any state could have substates added to it on the following conditions:

@@ -23,6 +23,8 @@ enum class MyEvents
 They could be later used when registering transitions.
 
 # States
+[[/doc/wiki/wiki_features_state.png|alt=wiki_features_state]]
+
 States are defined as an enum:
 ```c++
 enum class MyStates

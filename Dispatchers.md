@@ -29,3 +29,6 @@ Even though STD based dispatcher will work in all situations, sometimes it's not
 * emit() method should be thread-safe.
 * start() method is used by HSM to start event dispatching. It is called during initialize() and must be non blocking. Calling this method when dispatching is already ongoing should always return TRUE.
 * registerEventHandler must support multiple callbacks registration. This is needed to support sharing dispatcher between different HSM instances.
+
+Here is an example of how HsmEventDispatcherSTD dispatcher is working:
+[[/doc/wiki/wiki_dispatchers_std.png|alt=wiki_dispatchers_std]]

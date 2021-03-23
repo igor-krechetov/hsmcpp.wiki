@@ -65,7 +65,14 @@ Unless you really have to, it's **always better to reuse a single dispatcher ins
 
 
 # Implementing custom dispatchers
-Even though STD based dispatcher will work in all situations, sometimes it's not desirable or even impossible to have an additional unmanaged thread running in the process (for example in case of RTOS systems which often utilize watchdog mechanism). In this case it's possible to use your own dispatcher by implementing IHsmEventDispatcher interface. When doing so keeping the following things in mind:
+Even though STD based dispatcher will work in all situations, sometimes it's not desirable or even impossible to have an additional unmanaged thread running in the process (for example in case of RTOS systems which often utilize watchdog mechanism). In this case it's possible to use your own dispatcher by implementing **IHsmEventDispatcher** interface. When doing so keeping the following things in mind:
 * emit() method should be thread-safe.
 * start() method is used by HSM to start event dispatching. It is called during initialize() and must be non blocking. Calling this method when dispatching is already ongoing should always return TRUE.
 * registerEventHandler must support multiple callbacks registration. This is needed to support sharing dispatcher between different HSM instances.
+
+Even though you can implement **IHsmEventDispatcher** interface directly, it's recommended to use **HsmEventDispatcherBase** as your parent class.
+
+I recommend checking existing dispatchers as a reference to get an idea on how to implement your own:
+* [/src/HsmEventDispatcherGLib.cpp](../../blob/main/src/HsmEventDispatcherGLib.cpp)
+* [/src/HsmEventDispatcherGLibmm.cpp](../../blob/main/src/HsmEventDispatcherGLibmm.cpp)
+* [/src/HsmEventDispatcherSTD.cpp](../../blob/main/src/HsmEventDispatcherSTD.cpp)

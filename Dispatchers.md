@@ -32,7 +32,9 @@ Since these dispatchers have dependencies on external libraries and only one of 
 
 ### HsmEventDispatcherSTD
 HsmEventDispatcherSTD is a simple thread based dispatcher. Internally it uses std::thread to start a new thread.
+
 Simplified logic:
+
 [[/doc/wiki/wiki_dispatchers_std.png|alt=wiki_dispatchers_std]]
 
 This dispatcher is compatible with all types of applications and should not interfere with existing event loops from other frameworks.
@@ -53,10 +55,12 @@ HsmEventDispatcherGLib();
 ### HsmEventDispatcherGlibmm
 In general is same as HsmEventDispatcherGlib, but it utilizes GLib::Dispatcher class to handle events. Due to GLib::Dispatcher implementation this applies some restrictions:
 * HsmEventDispatcherGLibmm must be constructred and destroyed in the receiver thread (the thread in whose main loop it will execute its connected slots)
-* registerEventHandler() must be called from the same thread where dispatcher was created
+* registerEventHandler() must be called from the same thread where dispatcher was created.
+
 For more details see: [Using Glib::Dispatcher](https://developer.gnome.org/gtkmm-tutorial/stable/sec-using-glib-dispatcher.html.en)
 
 Not following these rules will result in an occasional SIGSEGV crash (usually when deleting dispatcher instance).
+
 Unless you really have to, it's **always better to reuse a single dispatcher instance for multiple HSMs** instead of creating/deliting multiple ones(they will anyway handle events sequentially since they use same Glib main loop).
 
 

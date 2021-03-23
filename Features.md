@@ -1,3 +1,10 @@
+# Contents
+* [Overview](#overview)
+* [Events](#events)
+* [States](#states)
+* [Transitions](#transitions)
+* [Substates](#substates)
+
 # Overview
 **hsmcpp** allows to use hierarchical state machine (HSM) in your project without worrying about the mechanism itself and instead focus on the structure and logic. I will not cover basics of HSM and instead will focus on how to use the library. You can familiarize yourself with HSM concept and terminology here:
 * [Introduction to Hierarchical State Machines](https://barrgroup.com/embedded-systems/how-to/introduction-hierarchical-state-machines)

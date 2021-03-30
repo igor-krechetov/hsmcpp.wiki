@@ -98,6 +98,7 @@ SCXML format was designed to describe both structure and implementation inside a
 * \<state>
   * id
   * initial
+  * src \(see [Examples](./Examples#referencing-states-defined-in-an-external-file)\)
 * \<transition>
   * event
   * cond
@@ -110,6 +111,7 @@ SCXML format was designed to describe both structure and implementation inside a
 * \<invoke>
   * srcexpr
 * \<script>
+* \<xi:include> \(see [Examples](./Examples#referencing-states-defined-in-an-external-file)\)
 
 Any other tags and attributes will be ignored during parsing.
 

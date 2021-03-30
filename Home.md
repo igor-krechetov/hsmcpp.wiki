@@ -4,3 +4,4 @@ Welcome to the **hsmcpp** wiki!
 * [API](./API)
 * [Code Generation](./Code-Generation)
 * [Dispatchers](./Dispatchers)
+* [Examples](./Examples)

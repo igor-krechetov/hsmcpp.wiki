@@ -78,6 +78,11 @@ Restrictions and things to consider:
     <state id="State2"></state>
 </scxml>
 ```
+Note how we define a transition to State1 even though it's not defined in xi_include_direct.scxml. Transition will become valid after code from state1.scxml will be included.
+
+```xml
+<transition event="EVENT_1" target="State1"></transition>
+```
 
 **[state1.scxml](../../blob/main/examples/scxml/includes/state1.scxml)**
 ```xml
@@ -94,6 +99,10 @@ Restrictions and things to consider:
         <invoke srcexpr="onState1"></invoke>
     </state>
 </scxml>
+```
+Note how we define a transition to State2 even though it's not defined in state1.scxml:
+```xml
+<transition event="EVENT_2" target="State2"></transition>
 ```
 
 **Result structure**

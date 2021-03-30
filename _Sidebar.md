@@ -3,3 +3,4 @@
 * [API](./API)
 * [Code Generation](./Code-Generation)
 * [Dispatchers](./Dispatchers)
+* [Examples](./Examples)

@@ -4,6 +4,7 @@
   * [HsmEventDispatcherSTD](#hsmeventdispatcherstd)
   * [HsmEventDispatcherGlib](#hsmeventdispatcherglib)
   * [HsmEventDispatcherGlibmm](#hsmeventdispatcherglibmm)
+  * [HsmEventDispatcherQt](#hsmeventdispatcherqt)
 * [Implementing custom dispatchers](#implementing-custom-dispatchers)
 
 # Overview
@@ -24,11 +25,15 @@ Currently hsmcpp includes the following dispatchers:
   * dispatches hsm events through Glib main loop. No additional threads are created.
 * **HsmEventDispatcherGlibmm**
   * same as HsmEventDispatcherGlib, but uses Glibmm (C++ wrapper over Glib) and Glib::Dispatcher to handle events. No additional threads are created.
+* **HsmEventDispatcherQt**
+  * dispatches hsm events through main Qt event loop. No additional threads are created.
 
 Since these dispatchers have dependencies on external libraries and only one of them is usually need, it's possible to disable them from compilation using these CMake options:
 * HSMBUILD_DISPATCHER_GLIB
 * HSMBUILD_DISPATCHER_GLIBMM
 * HSMBUILD_DISPATCHER_STD
+* HSMBUILD_DISPATCHER_QT
+
 
 ### HsmEventDispatcherSTD
 HsmEventDispatcherSTD is a simple thread based dispatcher. Internally it uses std::thread to start a new thread.
@@ -64,6 +69,10 @@ Not following these rules will result in an occasional SIGSEGV crash (usually wh
 Unless you really have to, it's **always better to reuse a single dispatcher instance for multiple HSMs** instead of creating/deliting multiple ones(they will anyway handle events sequentially since they use same Glib main loop).
 
 
+### HsmEventDispatcherQt
+HsmEventDispatcherQt utilizes QCoreApplication::postEvent() function for posting events on Qt's main event loop. As a result all HSM callbacks are executed on the same thread where event loop is running (usually main thread).
+
+
 # Implementing custom dispatchers
 Even though STD based dispatcher will work in all situations, sometimes it's not desirable or even impossible to have an additional unmanaged thread running in the process (for example in case of RTOS systems which often utilize watchdog mechanism). In this case it's possible to use your own dispatcher by implementing **IHsmEventDispatcher** interface. When doing so keeping the following things in mind:
 * emit() method should be thread-safe.
@@ -76,3 +85,4 @@ I recommend checking existing dispatchers as a reference to get an idea on how t
 * [/src/HsmEventDispatcherGLib.cpp](../../blob/main/src/HsmEventDispatcherGLib.cpp)
 * [/src/HsmEventDispatcherGLibmm.cpp](../../blob/main/src/HsmEventDispatcherGLibmm.cpp)
 * [/src/HsmEventDispatcherSTD.cpp](../../blob/main/src/HsmEventDispatcherSTD.cpp)
+* [/src/HsmEventDispatcherQt.cpp](../../blob/main/src/HsmEventDispatcherQt.cpp)

@@ -11,14 +11,31 @@ There are 2 ways to add hsmcpp library to your project:
 * add hsmcpp repository as a subfolder in your project and compile it together with your project.
 
 # Building
+## Requirements
+* CMake 3.14+
+* Python 3
+
+## Ubuntu
+Simplest way to build hsmcpp is to run build.sh script: 
 ```Bash
 git clone https://github.com/igor-krechetov/hsmcpp.git
 cd ./hsmcpp
-mkdir ./build
-cd ./build
-cmake ..
-make install
+./build.sh
 ```
+## Windows
+You can build hsmcpp with any tools that you have, but provided script build_vs.cmd requires Visual Studio 2015 or newer. Make sure to set correct path to your Visual Studio directory in build_vs.cmd:
+```cmd
+call "c:\Program Files (x86)\Microsoft Visual Studio 14.0\VC\vcvarsall.bat" x86
+```
+By default only STD based dispatcher is enabled. To enable Qt based one uncomment following lines and change path to match your Qt directory:
+
+```cmd
+set Qt5_DIR=C:\Qt\5.9\5.9.2\msvc2015\lib\cmake\Qt5
+cmake -DHSMBUILD_DISPATCHER_GLIB=OFF -DHSMBUILD_DISPATCHER_GLIBMM=OFF ..
+```
+
+To build GLib and GLibmm based dispatchers you will need to provide pkg-config and corresponding libraries yourself.
+
 
 Possible build options:
 * **HSMBUILD_VERBOSE**: Enable/disable HSM verbosity (usually OFF since it's only needed for HSM debuging)
@@ -27,6 +44,7 @@ Possible build options:
 * **HSMBUILD_DISPATCHER_GLIB**: Enable GLib dispatcher
 * **HSMBUILD_DISPATCHER_GLIBMM**: Enable GLibmm dispatcher
 * **HSMBUILD_DISPATCHER_STD**: Enable std::thread based dispatcher
+* **HSMBUILD_DISPATCHER_QT**: Enable Qt based dispatcher
 * **HSMBUILD_TESTS**: Build unittests
 * **HSMBUILD_EXAMPLES**: Build examples
 

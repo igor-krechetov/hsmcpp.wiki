@@ -45,7 +45,11 @@ Go to File -> Settings:
 
 ![Log loaded](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/hsmdebugger/settings.png)
 
-Make sure that path to scxml2gen.py is correctly specified. Normally you don't need to change anything if you run hsmdebugger from it's original folder. But for Windows users it's necessary to specify full path to plantuml binary.
+Make sure that path to scxml2gen.py is correctly specified. Normally you don't need to change anything if you run hsmdebugger from it's original folder.
+
+**For Windows:** it's necessary to specify **full path** to plantuml binary.
+
+![Log loaded](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/hsmdebugger/settings_win.png)
 
 
 ## Enable debugging in your application

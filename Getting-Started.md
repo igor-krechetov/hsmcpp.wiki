@@ -36,8 +36,7 @@ cmake -DHSMBUILD_DISPATCHER_GLIB=OFF -DHSMBUILD_DISPATCHER_GLIBMM=OFF ..
 
 To build GLib and GLibmm based dispatchers you will need to provide pkg-config and corresponding libraries yourself.
 
-
-Possible build options:
+## Possible build options:
 * **HSMBUILD_VERBOSE**: Enable/disable HSM verbosity (usually OFF since it's only needed for HSM debuging)
 * **HSMBUILD_STRUCTURE_VALIDATION**: Enable/disable HSM structure validation
 * **HSMBUILD_THREAD_SAFETY**: Enable/disable HSM thread safety
@@ -64,9 +63,12 @@ For more complex examples see [/examples](../../blob/main/examples) folder.
 For simplicity we are going to use STD dispatcher to avoid additional dependencies. Source code is available in [/examples/00_helloworld_std.cpp](../../blob/main/examples/00_helloworld_std.cpp)
 
 ```C++
-#include <unistd.h>
+#include <chrono>
+#include <thread>
 #include <hsmcpp/hsm.hpp>
 #include <hsmcpp/HsmEventDispatcherSTD.hpp>
+
+using namespace std::chrono_literals;
 
 enum class States
 {
@@ -89,13 +91,13 @@ int main(const int argc, const char**argv)
     hsm.registerState(States::OFF, [&hsm](const VariantList_t& args)
     {
         printf("Off\n");
-        usleep(1000000);
+        std::this_thread::sleep_for(1000ms);
         hsm.transition(Events::SWITCH);
     });
     hsm.registerState(States::ON, [&hsm](const VariantList_t& args)
     {
         printf("On\n");
-        usleep(1000000);
+        std::this_thread::sleep_for(1000ms);
         hsm.transition(Events::SWITCH);
     });
 
@@ -167,4 +169,5 @@ add_executable(${BINARY_NAME} main.cpp)
 target_include_directories(${BINARY_NAME} PUBLIC ${HSMCPP_STD_INCLUDE})
 # Link with HSMCPP library
 target_link_libraries(${BINARY_NAME} PUBLIC ${HSMCPP_STD_LIB})
+target_compile_options(${BINARY_NAME} PRIVATE ${HSMCPP_STD_CXX_FLAGS})
 ```

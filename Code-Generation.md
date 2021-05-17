@@ -36,9 +36,14 @@ SCXML format specification can be found on [W3 official website](https://www.w3.
 There doesn't seem to be too many available free SCXML editors. Here are the ones worth mentioning:
 * [Qt Creator](https://doc.qt.io/qtcreator/creator-scxml.html).
   * The most easy one to start with, though personally I feel like arranging transitions is a bit sloppy. I hope they will add "snap-to-grid" feature in future releases.
+![Editing HSM in Qt Creator](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/editor_qt.png)
+
 * [scxmlgui](https://github.com/fmorbini/scxmlgui)
   * Simple editor written in Java. Requires a bit more manual writing than Qt Creator, but does the job.
   * compiled binary can be found [here](https://github.com/fmorbini/scxmlgui/blob/master/extra/fsm-editor.jar)
+
+![Editing HSM in scxmlgui](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/editor_scxmlgui.png)
+
 * [YAKINDU Statechart Tools](https://www.itemis.com/en/yakindu/state-machine/documentation/user-guide/inst_installing_yakindu_statechart_tools)
   * This one comes with a lot of extra stuff, but what's important is that it has state machine editor and a way to [export it in SCXML format](https://www.itemis.com/en/yakindu/state-machine/documentation/user-guide/scxml_integration).
   * This one is commercial, but has a free license for personal use.

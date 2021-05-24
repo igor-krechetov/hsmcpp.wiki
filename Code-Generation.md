@@ -35,7 +35,8 @@ SCXML format specification can be found on [W3 official website](https://www.w3.
 ## SCXML editors
 There doesn't seem to be too many available free SCXML editors. Here are the ones worth mentioning:
 * [Qt Creator](https://doc.qt.io/qtcreator/creator-scxml.html).
-  * The most easy one to start with, though personally I feel like arranging transitions is a bit sloppy. I hope they will add "snap-to-grid" feature in future releases.
+  * The easiest one to start with, though personally, I feel like arranging transitions is a bit sloppy. I hope they will add "snap-to-grid" feature in future releases.
+  * **Note:** using _parallel_ element in version 4.14.2 on Ubuntu **crashes editor when saving file**. This happens after editing state machine for awhile and doesn't seem to occur if only a couple of modifications were made. Hopefully will get fixed.
 ![Editing HSM in Qt Creator](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/editor_qt.png)
 
 * [scxmlgui](https://github.com/fmorbini/scxmlgui)
@@ -45,8 +46,8 @@ There doesn't seem to be too many available free SCXML editors. Here are the one
 ![Editing HSM in scxmlgui](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/editor_scxmlgui.png)
 
 * [YAKINDU Statechart Tools](https://www.itemis.com/en/yakindu/state-machine/documentation/user-guide/inst_installing_yakindu_statechart_tools)
-  * This one comes with a lot of extra stuff, but what's important is that it has state machine editor and a way to [export it in SCXML format](https://www.itemis.com/en/yakindu/state-machine/documentation/user-guide/scxml_integration).
-  * This one is commercial, but has a free license for personal use.
+  * This one comes with a lot of extra stuff, but what's important is that it has a state machine editor and a way to [export it in SCXML format](https://www.itemis.com/en/yakindu/state-machine/documentation/user-guide/scxml_integration).
+  * This one is commercial but has a free license for personal use.
 * [ScxmlEditor](https://github.com/alexzhornyak/ScxmlEditor-Tutorial)
   * Windows only. Available only as a binary.
 
@@ -108,6 +109,7 @@ SCXML format was designed to describe both structure and implementation inside a
   * event
   * cond
   * target
+* \<parallel>
 * \<initial>
 * \<final>
   * id
@@ -289,7 +291,7 @@ enum class @ENUM_STATES@
 ```
 
 # Integrating code generation to project
-Ideally code generation should be integrated into a build process to prevent any need for copy-pasting. Example of how to do so can be found in [/examples/02_generated](../../blob/main/examples/02_generated).
+Ideally, code generation should be integrated into a build process to prevent any need for copy-pasting. Example of how to do so can be found in [/examples/02_generated](../../blob/main/examples/02_generated).
 
 To make invoking scxml2gen during build more convenient two CMake functions are provided:
 * _function(**generateHsm** genTarget scxml className destDirectory outSrcVariableName)_
@@ -316,7 +318,7 @@ They will be automatically available to you when including root CMakeLists.txt f
 
 Here is an example CMake script to build generate and build a simple HSM. Important points here are:
 * using add_dependencies(). generateHsm() just and a custom target, so without anyone depending on it nothing will be generated.
-* last argument to generateHsm() must be a string with a variable name (not variable itself!).
+* the last argument to generateHsm() must be a string with a variable name (not variable itself!).
 * adding generated cpp file to your executable.
 
 ```CMake
@@ -338,12 +340,12 @@ target_include_directories(${BINARY_NAME_02}
 target_link_libraries(${BINARY_NAME_02} PRIVATE ${HSMCPP_STD_LIB})
 ```
 
-Implementation itself is very similar with a [HelloWorld example](../Getting-Started#hello-world), but now we don't need to manually register HSM structure.
+Implementation itself is very similar to a [HelloWorld example](../Getting-Started#hello-world), but now we don't need to manually register HSM structure.
 
 **Suggestion:**
 * use _override_ keyword for callbacks. This will save you a lot of effort if callback gets renamed/removed from HSM definition.
 * you can use protected inheritance for generated class (SwitchHsmBase) if you want to prevent clients (of SwitchHsm) to directly access HSM API.
-* you can generate your files anywhere, but doing it inside your build folder will prevent from accidentally submitting them.
+* you can generate your files anywhere, but doing it inside your build folder will prevent you from accidentally submitting them.
 
 ```C++
 #include <unistd.h>
@@ -388,7 +390,7 @@ int main(const int argc, const char**argv)
 
 
 # Generating PlantUML diagrams
-[PlantUML](https://plantuml.com) is an amazing tool which allows creating a lot of different diagram types using text files. Since I couldn't find any way to automatically generate images based on SCXML or expert them to PlantUML format I added additional functionality to scxml2gen application.
+[PlantUML](https://plantuml.com) is an amazing tool that allows creating a lot of different diagram types using text files. Since I couldn't find any way to automatically generate images based on SCXML or expert them to PlantUML format I added additional functionality to scxml2gen application.
 
 To generate a PlantUML file from SCXML simply call:
 ```Shell

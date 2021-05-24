@@ -3,7 +3,14 @@
 * [Events](#events)
 * [States](#states)
 * [Transitions](#transitions)
+  * [Usage](#usage)
+  * [Transitions priority](#transitions-priority)
+  * [Synchronous transitions](#synchronous-transitions)
+* [Parallel](#parallel)
 * [Substates](#substates)
+  * [Usage](#usage-1)
+  * [Multiple entry points](#multiple-entry-points)
+  * [Conditional entry points](#conditional-entry-points)
 
 # Overview
 **hsmcpp** allows to use hierarchical state machine (HSM) in your project without worrying about the mechanism itself and instead focus on the structure and logic. I will not cover basics of HSM and instead will focus on how to use the library. You can familiarize yourself with HSM concept and terminology here:
@@ -131,10 +138,81 @@ Normally if you try to send event which is not handled in current state it will 
 
 **Note:** it is still possible for HSM to reject your event if after isTransitionPossible() some other thread will manage to trigger another transition be careful when using it in multi-threaded environment.
 
+
+### Transitions priority
+Ideally, when designing state machine, you should avoid having multiple transitions which could be valid at the same time. This will make understanding of the logic and debugging easier. But if for some reason your state machine will contain such transition, hsmcpp library will still handle them in a deterministic and predictable manner:
+* all valid transitions will be executed is they are defined on the same level;
+* self transitions are always excuted before any outgoing transitions;
+* if transitions are defined on multiple levels (for example between substates and on the same level as parent):
+  * internal transitions between substates always have highest priority. Outer transitions **will be ignored**;
+
+Let's check the following example:
+
+[[/doc/wiki/wiki_features_transition_priorities.png|alt=wiki_features_transition_priorities]]
+
+* If **StateA** is active and **EVENT_1** is triggered:
+  * first self transition for **StateA** will be executed;
+  * both states B and C will be activated (see [Parallel](#parallel) section for details).
+* If **StateD** is active and **EVENT_3** is triggered:
+  * only StateD->StateE transition will be executed since internal transitions have higher priority.
+* If **StateE** is active and **EVENT_3** is triggered:
+  * first self transition for **ParentState** will be executed;
+  * then ParentState->StateF transition will be executed.
+
+
 ### Synchronous transitions
 Transitions can be executed synchronously using transitionEx() API. It was added mostly for testing purposes (since async unit tests are a headache) and _is strongly discouraged_ from usage in production code. But if you **really have to** then keep these things in mind:
 * All callbacks will still be executed on dispatcher's thread. So will have a deadlock if you trigger synchronous transition from HSM callback.
 * when using Glib based dispatcher you can't call sync transitions from Glib thread assigned to dispatcher (usually main thread). This will also result in deadlock.
+
+
+# Parallel
+Up until now our state machines were handling a single state at a time and no more than one state could have been active at any given moment. That's easy to define and handle, but imagine that we are using HSM to define behaviour of a system UI and have the following requirements:
+* embedded system with two displays;
+* each display can display any of the available UI applications (Media, Weather, Navigation);
+
+Since any two of the 3 defined UI applications could be active at any given time we would need to create 3 separate HSMs to handle their logic separately. Sounds a bit inconvenient, but still ok at this point.
+
+[[/doc/wiki/wiki_features_parallel_usecase_media.png|alt=wiki_features_parallel_usecase_media]]
+[[/doc/wiki/wiki_features_parallel_usecase_navi.png|alt=wiki_features_parallel_usecase_navi]]
+[[/doc/wiki/wiki_features_parallel_usecase_weather.png|alt=wiki_features_parallel_usecase_weather]]
+
+But what if eventually our requirements get extended and now we also need to add interraction between these apps? For example ability to open weather forecast from Navigation. At this point things will start getting messy since we will have to manually synchronize 2 separate HSM in code.
+
+All of this could be avoided by using parallel states feature. Essentually it allows HSM to have multiple active states and process their transitions in parallel.
+
+[[/doc/wiki/wiki_features_parallel_usecase.png|alt=wiki_features_parallel_usecase]]
+
+This structure can be achieved by simply defining multiple transitions which will be valid at the same time:
+* non-conditional transitions with the same event;
+* conditional transitions with the same event (condition must be TRUE for both transitions)
+
+```c++
+hsm.registerTransition(MyStates::StateA, MyStates::StateB, MyEvents::EVENT_1);
+hsm.registerTransition(MyStates::StateA, MyStates::StateC, MyEvents::EVENT_1);
+
+// or
+
+hsm.registerTransition(MyStates::StateA,
+                       MyStates::StateB,
+                       MyEvents::EVENT_1,
+                       &hsmHandler,
+                       nullptr,
+                       &HandlerClass::event_1_condition);
+hsm.registerTransition(MyStates::StateA,
+                       MyStates::StateC,
+                       MyEvents::EVENT_1,
+                       &hsmHandler,
+                       nullptr,
+                       &HandlerClass::event_1_condition);
+```
+
+When defining HSM in SCXML format you can also use [<parallel>](https://www.w3.org/TR/scxml/#parallel) tag. This approach is a bit more restrictive and was added mostly for compatibility with SCXML format specification. Here is example from Qt Creator:
+
+![Parallel in QtCreator](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/features/wiki_features_parallel_qtcreator.png)
+
+**Note:** it's important to understand that all transitions and callbacks are executed on a single thread. You you need actuall paralel execution of multiple state machines you would need to create multiple event dispatchers and handle such machines separately.
+
 
 # Substates
 Imagine we have the following state machine:
@@ -150,7 +228,7 @@ Substates allow states grouping to create a hierarchy inside your state machine.
 * there is no depth limitations when creating substates, but circle inclusion is not allowed (A->B->C->A);
 * parent states can't have callbacks (it's possible to register them, but they will be ignored);
 * when state has substates an entry point must be specified;
-* only one entry point can be specified.
+* multiple entry points can be specified.
 
 Entering a substate is considered an atomic operation which can't be interrupted.
 
@@ -163,3 +241,29 @@ hsm.registerSubstate(MyStates::ParentState, MyStates::StateC));
 ```
 
 Note that **ParentState** must be a part of **MyStates** enum as any other state.
+
+
+### Multiple entry points
+If you define multiple entry points without any additional conditions they will automatically become parallel states and will get activated as soon as HSM transitions to their parent state.
+
+
+### Conditional entry points
+It's quite common to have multiple ways to enter a parent state. But sometimes you might have a situation when you would want to have a different entry state depending on the triggering transition.
+
+This could be done by specifying multiple entry points with conditions.
+
+[[/doc/wiki/wiki_features_substate_cond_entries.png|alt=wiki_features_substate_cond_entries]]
+
+When determining which entry point to activate hsmcpp follows these rules:
+* if there are _no_ conditional entry points -> activate all entry points;
+* if there is _one or more_ conditional entry point -> check if outer transition event matches with entry point transition event;
+  * in case of multiple conditional entry points they will be checked in the same order as they were registered;
+* if there are multiple conditional entry points with the same matching event all of them will be activated;
+* non-conditional entry points will be ignored if there is _at least one_ matching conditional entry point;
+* if none of the conditional entry points match outer transition -> non-conditional entry points will be activated.
+
+Here is how above example will treated by HSM:
+* when entering **Playback** state from **Idle** it will activate only **Paused** substate;
+  * we have conditional transition, but LOAD != RESTART_DONE;
+* when entering **Playback** state from **Restart** it will activate only **Playing** substate;
+  * since there is a matching conditional entry point transition to **Paused** will be ignored.

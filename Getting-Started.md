@@ -1,6 +1,9 @@
 # Contents
 * [Overview](#overview)
 * [Building](#building)
+  * [Ubuntu](#ubuntu)
+  * [Windows](#windows)
+  * [Possible build options](#possible-build-options)
 * [Hello World!](#hello-world)
   * [CMake script (pkg-config)](#cmake-script-pkg-config)
   * [CMake script (as source code)](#cmake-script-as-source-code)
@@ -36,10 +39,11 @@ cmake -DHSMBUILD_DISPATCHER_GLIB=OFF -DHSMBUILD_DISPATCHER_GLIBMM=OFF ..
 
 To build GLib and GLibmm based dispatchers you will need to provide pkg-config and corresponding libraries yourself.
 
-## Possible build options:
-* **HSMBUILD_VERBOSE**: Enable/disable HSM verbosity (usually OFF since it's only needed for HSM debuging)
+## Possible build options
+* **HSMBUILD_VERBOSE**: Enable/disable HSM verbosity (usually OFF since it's only needed for hsmcpp development)
 * **HSMBUILD_STRUCTURE_VALIDATION**: Enable/disable HSM structure validation
 * **HSMBUILD_THREAD_SAFETY**: Enable/disable HSM thread safety
+* **HSMBUILD_DEBUGGING**: Enable/disable support for HSM debugging using hsmdebugger (recommended to turn off in production build)
 * **HSMBUILD_DISPATCHER_GLIB**: Enable GLib dispatcher
 * **HSMBUILD_DISPATCHER_GLIBMM**: Enable GLibmm dispatcher
 * **HSMBUILD_DISPATCHER_STD**: Enable std::thread based dispatcher

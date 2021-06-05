@@ -250,8 +250,8 @@ void SwitchHsmBase::configureHsm()
 
 ## Using custom templates
 scxml2gen comes with a predefined template for hpp and cpp files:
-* [/scxml2gen/template.cpp](../../blob/main/scxml2gen/template.cpp)
-* [/scxml2gen/template.hpp](../../blob/main/scxml2gen/template.hpp)
+* [/scxml2gen/template.cpp](../blob/main/scxml2gen/template.cpp)
+* [/scxml2gen/template.hpp](../blob/main/scxml2gen/template.hpp)
 
 It it doesnt satisfy your project needs you can define your own. Currently scxml2gen supports following variables:
 * **CLASS_NAME**: name of generated class (constructed as class name + suffix provided as arguments)
@@ -291,7 +291,7 @@ enum class @ENUM_STATES@
 ```
 
 # Integrating code generation to project
-Ideally, code generation should be integrated into a build process to prevent any need for copy-pasting. Example of how to do so can be found in [/examples/02_generated](../../blob/main/examples/02_generated).
+Ideally, code generation should be integrated into a build process to prevent any need for copy-pasting. Example of how to do so can be found in [/examples/02_generated](../blob/main/examples/02_generated).
 
 To make invoking scxml2gen during build more convenient two CMake functions are provided:
 * _function(**generateHsm** genTarget scxml className destDirectory outSrcVariableName)_

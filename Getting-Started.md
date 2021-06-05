@@ -7,6 +7,7 @@
 * [Hello World!](#hello-world)
   * [CMake script (pkg-config)](#cmake-script-pkg-config)
   * [CMake script (as source code)](#cmake-script-as-source-code)
+  * [CMake script (download from GitHub)](#cmake-script-download-from-github)
 
 # Overview
 There are 2 ways to add hsmcpp library to your project:
@@ -153,10 +154,11 @@ set(BINARY_NAME "example")
 set(CMAKE_CXX_STANDARD 14)
 
 # Configure HSMCPP library
-SET(HSMBUILD_EXAMPLES ON CACHE BOOL "Disable HSM examples")
-SET(HSMBUILD_TESTS ON CACHE BOOL "Disable HSM tests")
+SET(HSMBUILD_EXAMPLES OFF CACHE BOOL "Disable HSM examples")
+SET(HSMBUILD_TESTS OFF CACHE BOOL "Disable HSM tests")
 SET(HSMBUILD_DISPATCHER_GLIB OFF CACHE BOOL "Disable Glib dispatcher")
 SET(HSMBUILD_DISPATCHER_GLIBMM OFF CACHE BOOL "Disable Glibmm dispatcher")
+SET(HSMBUILD_DISPATCHER_QT OFF CACHE BOOL "Disable Qt dispatcher")
 SET(HSMBUILD_DISPATCHER_STD ON CACHE BOOL "Enable STD dispatcher")
 
 # Include hsmcpp directory (this is folder where hsmcpp code was checked out from Git)
@@ -166,12 +168,84 @@ add_subdirectory(hsmcpp)
 # Apply compiler flags needed for HSMCPP
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${HSMCPP_CXX_FLAGS}")
 # Apply HSMCPP definitions
-add_definitions(${HSMCPP_DEFINITIONS})
+add_definitions(${HSM_DEFINITIONS_STD})
 
 add_executable(${BINARY_NAME} main.cpp)
 # Add HSMCPP include directory
 target_include_directories(${BINARY_NAME} PUBLIC ${HSMCPP_STD_INCLUDE})
 # Link with HSMCPP library
 target_link_libraries(${BINARY_NAME} PUBLIC ${HSMCPP_STD_LIB})
+```
+
+## CMake script (download from GitHub)
+Maybe the easiest option to use hsmcpp in your project is to download it directly from GitHub and compile it together with your application.
+The downsides of this approach are:
+* dependency on Internet connection availability and GitHub;
+* a bit longer clean build time due to the necessity to download hsmcpp library files (since files are stored in your temporary build folder).
+
+You can use this CMake template: [/examples/cmake_templates/CMakeLists_fetch.txt](../../blob/main/examples/cmake_templates/CMakeLists_fetch.txt)
+
+```CMake
+# This is an example showing how to use hsmcpp library directly from GitHub
+
+cmake_minimum_required(VERSION 2.6)
+project(example)
+set(BINARY_NAME "example")
+set(CMAKE_CXX_STANDARD 14)
+
+# wrapper function to download hsmcpp
+function(installHsmcpp)
+    include(FetchContent)
+    message("Downloading hsmcpp...")
+    FetchContent_Declare(hsmcpp
+                         GIT_REPOSITORY https://github.com/igor-krechetov/hsmcpp.git
+                         GIT_TAG main
+    )
+    FetchContent_MakeAvailable(hsmcpp)
+endfunction()
+
+
+# Configure and install HSMCPP library
+SET(HSMBUILD_EXAMPLES OFF CACHE BOOL "Disable HSM examples")
+SET(HSMBUILD_TESTS OFF CACHE BOOL "Disable HSM tests")
+SET(HSMBUILD_DISPATCHER_GLIB OFF CACHE BOOL "Disable Glib dispatcher")
+SET(HSMBUILD_DISPATCHER_GLIBMM OFF CACHE BOOL "Disable Glibmm dispatcher")
+SET(HSMBUILD_DISPATCHER_QT OFF CACHE BOOL "Disable Qt dispatcher")
+SET(HSMBUILD_DISPATCHER_STD ON CACHE BOOL "Enable STD dispatcher")
+installHsmcpp()
+
+# ----------------------------------------------------------------------
+# Application specific code. This is just an example it there are no restrictions to use it specifically in this way
+
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${HSMCPP_CXX_FLAGS}")
+set(BINARY_NAME "myapplication")
+
+# add defined needed by HSMCPP (based on your dispatcher type)
+add_definitions(${HSM_DEFINITIONS_STD})
+
+add_executable(${BINARY_NAME} main.cpp ${GEN_SRC})
+
+# generate state machine code (optional)
+set(GEN_DIR ${CMAKE_BINARY_DIR}/gen)
+file(MAKE_DIRECTORY ${GEN_DIR})
+generateHsm(GEN_HSM ./statemachine.scxml "MyStateMachine" ${GEN_DIR} "GEN_SRC")
+add_dependencies(${BINARY_NAME} GEN_HSM)
+
+# generate state machine diagram (optional)
+set(GEN_DIR_DIAGRAM ${CMAKE_BINARY_DIR}/gen_diagram)
+file(MAKE_DIRECTORY ${GEN_DIR_DIAGRAM})
+generateHsmDiagram(GEN_HSM_DIAGRAM ./statemachine.scxml ${GEN_DIR_DIAGRAM}/statemachine.plantuml)
+add_dependencies(${BINARY_NAME} GEN_HSM_DIAGRAM)
+
+target_include_directories(${BINARY_NAME}
+    PRIVATE
+        ${HSMCPP_STD_INCLUDE} # add HSMCPP to include path
+        ${CMAKE_BINARY_DIR}
+)
+
+# link with HSMCPP library (based on used dispatcher)
+target_link_libraries(${BINARY_NAME} PRIVATE ${HSMCPP_STD_LIB})
+
+# set compiler options for HSMCPP library (based on used dispatcher)
 target_compile_options(${BINARY_NAME} PRIVATE ${HSMCPP_STD_CXX_FLAGS})
 ```

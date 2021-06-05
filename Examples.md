@@ -30,7 +30,7 @@ Restrictions and things to consider:
   * GUI editors don't allow to define exit/enter transitions (though it's possible to define them manually in XML you will loose ability to edit such file in GUI editor).
 
 ### Using \<xi:include> with a wrapper state
-**[xi_include_wrapped.scxml](../../blob/main/examples/scxml/includes/xi_include_wrapped.scxml)**
+**[xi_include_wrapped.scxml](../blob/main/examples/scxml/includes/xi_include_wrapped.scxml)**
 
 ```xml
 <scxml initial="State0" version="1.0" xmlns="http://www.w3.org/2005/07/scxml" xmlns:xi="http://www.w3.org/2001/XInclude">
@@ -45,7 +45,7 @@ Restrictions and things to consider:
 </scxml>
 ```
 
-**[substates1.scxml](../../blob/main/examples/scxml/includes/substates1.scxml)**
+**[substates1.scxml](../blob/main/examples/scxml/includes/substates1.scxml)**
 
 ```xml
 <scxml initial="state_a" version="1.0" xmlns="http://www.w3.org/2005/07/scxml">
@@ -68,7 +68,7 @@ Restrictions and things to consider:
 
 ### Including \<xi:include> directly
 **NOTE:** SCXML files were edited manually
-**[xi_include_direct.scxml](../../blob/main/examples/scxml/includes/xi_include_direct.scxml)**
+**[xi_include_direct.scxml](../blob/main/examples/scxml/includes/xi_include_direct.scxml)**
 ```xml
 <scxml initial="State0" version="1.0" xmlns="http://www.w3.org/2005/07/scxml" xmlns:xi="http://www.w3.org/2001/XInclude">
     <state id="State0">
@@ -84,7 +84,7 @@ Note how we define a transition to State1 even though it's not defined in xi_inc
 <transition event="EVENT_1" target="State1"></transition>
 ```
 
-**[state1.scxml](../../blob/main/examples/scxml/includes/state1.scxml)**
+**[state1.scxml](../blob/main/examples/scxml/includes/state1.scxml)**
 ```xml
 <scxml version="1.0" xmlns="http://www.w3.org/2005/07/scxml">
     <state id="State1">

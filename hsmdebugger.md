@@ -27,6 +27,10 @@ apt install plantuml
 pip3 install PySide6
 pip3 install PyYaml
 ```
+_**Note:** Currently (2021.06) plantuml package on Ubuntu is tool old (V1.2018.13). Hopefully, this will be fixed one day, but for now you'll need to [download plantuml](https://plantuml.com/en/download) manually. You can either:_
+* _replace instaled binary with the new version (/usr/share/plantuml/plantuml.jar);_
+* _or specify path to your downloaded jar file in hsmdebugger settings._
+
 ## Installing dependencies (Windows)
 * [Download Python](https://www.python.org/downloads/windows/)
 * [Dowload PlantUML](https://plantuml.com/en/download)
@@ -83,7 +87,7 @@ After you have generated log file from your application you can load it in hsmde
 ## Navigating the log
 There are a couple of options available to navigate the log file:
 * manually selecting the log frame in the list;
-* going to specific frame by index (Navigate -> Go to Frame; Ctrl + G)
+* going to a specific frame by index (Navigate -> Go to Frame; Ctrl + G)
 * search for frame (Navigate -> Search; Ctrl + F)
   * search supports regular expressions (Python format);
   * example of searching by action type: **callback**

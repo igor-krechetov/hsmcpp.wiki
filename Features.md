@@ -11,6 +11,9 @@
   * [Usage](#usage-1)
   * [Multiple entry points](#multiple-entry-points)
   * [Conditional entry points](#conditional-entry-points)
+* [History](#history)
+  * [Shallow history](#shallow-history)
+  * [Deep history](#deep-history)
 
 # Overview
 **hsmcpp** allows to use hierarchical state machine (HSM) in your project without worrying about the mechanism itself and instead focus on the structure and logic. I will not cover basics of HSM and instead will focus on how to use the library. You can familiarize yourself with HSM concept and terminology here:
@@ -226,9 +229,9 @@ In this example EVENT_CANCEL must be added for any state except _StateA_. With i
 Substates allow grouping of states to create a hierarchy inside your state machine. Any state could have substates added to it on the following conditions:
 * any state can have only one parent;
 * there is no depth limitations when creating substates, but circle inclusion is not allowed (A->B->C->A);
-* parent states can't have callbacks (it's possible to register them, but they will be ignored);
+* parent/composite states can't have callbacks (it's possible to register them, but they will be ignored);
 * when state has substates an entry point must be specified;
-* multiple entry points can be specified.
+* multiple entry points can be specified for each composite state.
 
 Entering a substate is considered an atomic operation that can't be interrupted.
 
@@ -267,3 +270,57 @@ Here is how above example will treated by HSM:
   * we have conditional transition, but LOAD != RESTART_DONE;
 * when entering **Playback** state from **Restart** it will activate only **Playing** substate;
   * since there is a matching conditional entry point transition to **Paused** will be ignored.
+
+
+# History
+A history state is used to remember the previous state of a state machine when it was interrupted. The following diagram illustrates the use of history states. The example is a state machine belonging to a washing machine.
+
+[[/doc/wiki/wiki_features_history.png|alt=wiki_features_history]]
+
+In this state machine, when a washing machine is running, it will progress from "Washing" through "Rinsing" to "Spinning". If there is a power cut, the washing machine will stop running and will go to the "Power Off" state. Then when the power is restored, the Running state is entered at the "History State" symbol meaning that it should resume where it last left-off.
+
+Each history state can have default transitions defined. This transition is used when a composite state had never been active before (therefore it's history being empty).
+
+Two types of history are supported:
+* shallow
+* deep
+
+*Note:* it's important to keep in mind, that when restoring history all corresponding callbacks will be called (on enter, on state, on exit).
+
+## Shallow history
+Shallow history pseudostate represents the most recent active substate of its parent state (but not the substates of that substate). A composite state can have at most one shallow history vertex. A transition coming into the shallow history state is equivalent to a transition coming into the most recent active substate of a state. The entry action of the state represented by the shallow history is performed.
+
+A shallow history is indicated by a small circle containing an "H". It applies to the state that contains it.
+
+Let's look at the example. Let's say we have this state machine with StateE being currently active:
+
+[[/doc/wiki/wiki_features_history_shallow_01.png|alt=wiki_features_history_shallow_01]]
+
+After E1 transition active state will become StateD:
+
+[[/doc/wiki/wiki_features_history_shallow_02.png|alt=wiki_features_history_shallow_02]]
+
+Since we are using shallow history type, HSM will remember Parent2 as a history target for Parent1:
+
+[[/doc/wiki/wiki_features_history_shallow_03.png|alt=wiki_features_history_shallow_03]]
+
+Since Parent2 has substates entry transition will be automatically executed and StateC will become active:
+
+[[/doc/wiki/wiki_features_history_shallow_04.png|alt=wiki_features_history_shallow_04]]
+
+## Deep history
+Deep history pseudostate represents the most recent active configuration of the composite state that directly contains this pseudostate (e.g., the state configuration that was active when the composite state was last exited). A composite state can have at most one deep history element.
+
+Deep history is indicated by a small circle containing an "H*". It applies to the state that contains it.
+
+Let's look at the example. We have exactly same state machine, but now history type is set to "deep":
+
+[[/doc/wiki/wiki_features_history_deep_01.png|alt=wiki_features_history_deep_01]]
+
+While moving to StateD, HSM will save *StateE* as a history target for Parent1:
+
+[[/doc/wiki/wiki_features_history_deep_02.png|alt=wiki_features_history_deep_02]]
+
+So after E2 transition to history state, our HSM will look exactly same as it's initial version:
+
+[[/doc/wiki/wiki_features_history_deep_01.png|alt=wiki_features_history_deep_01]]

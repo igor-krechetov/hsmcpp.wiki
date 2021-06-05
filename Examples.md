@@ -136,4 +136,5 @@ Keep in mind that **this is not a part of W3 SCXML specification** and was added
 ```
 
 **Result structure**
+
 [[/doc/wiki/wiki_examples_state_src_include.png|alt=wiki_examples_state_src_include]]

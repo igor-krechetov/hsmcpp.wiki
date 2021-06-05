@@ -167,7 +167,7 @@ Callback names should comply with C++ identifier naming rules.
 ## Code generation example
 Let's look at the sample command to generate HSM from SCXML:
 ```Shell
-python3 ./scxml2gen/scxml2gen.py -code -s ./examples/02_generated/02_generated.scxml -c SwitchHsm -thpp ./scxml2gen/template.hpp -tcpp ./scxml2gen/template.cpp -d ./
+python3 ./tools/scxml2gen/scxml2gen.py -code -s ./examples/02_generated/02_generated.scxml -c SwitchHsm -thpp ./tools/scxml2gen/template.hpp -tcpp ./tools/scxml2gen/template.cpp -d ./
 ```
 
 This will generate two files:

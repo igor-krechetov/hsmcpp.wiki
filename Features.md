@@ -55,7 +55,7 @@ State callbacks are optional and include:
   * called right before changing a state
   * transition is canceled if callback returns FALSE
 * _state changed_
-  * called when HSM already changed it's current state
+  * called when HSM already changed its current state
 * _exiting_
   * called for previous state before starting to transition to a new state
   * transition is canceled if callback returns FALSE
@@ -87,7 +87,7 @@ Note that if you explicitly need to pass nullptr (as in the last example) you wi
 # Transitions
 [[/doc/wiki/wiki_features_transition.png|alt=wiki_features_transition]]
 
-Transition is an entity which allows to change current HSM state to a different one. It's definition includes:
+Transition is an entity that allows changing current HSM state to a different one. Its definition includes:
 * starting state: state from which transition is possible
 * target state: new state which HSM which have if transition is successful
 * triggering event: even which triggers transition
@@ -98,7 +98,7 @@ HSM applies following logic when trying to execute a transition:
 
 [[/doc/wiki/wiki_features_callbacks.png|alt=wiki_features_callbacks]]
 
-It is possible to define multiple transitions between two states. As a general rule these transitions should be exclusive, but HSM doesn't enforces this. If multiple valid transitions are found for the same event then the first applicable one will be used (based on registration order). _But this situation should be treated by developers as a bug in their code since it most probably will result in unpredictable behavior._
+It is possible to define multiple transitions between two states. As a general rule, these transitions should be exclusive, but HSM doesn't enforce this. If multiple valid transitions are found for the same event then the first applicable one will be used (based on registration order). _But this situation should be treated by developers as a bug in their code since it most probably will result in unpredictable behavior._
 
 ### Usage
 To register transition use [registerTransition()](../API#registertransition) API:
@@ -123,7 +123,7 @@ Call [transition()](../API#transition) API to trigger a transition.
 hsm.transition(MyEvents::EVENT_1);
 ```
 
-By default transitions are executed asynchronously and it's a recommended way to use them. When multiple events are sent at the same time they will be internally queued and executed sequentially. Potentially it's possible to have multiple events queued when you need to send a new event which will make previous events obsolete (for example user want to cancel operation). In this case you can use [transitionWithQueueClear()](../API#transitionwithqueueclear) or [transitionEx()](../API#transitionex) to clear pending events:
+By default, transitions are executed asynchronously and it's a recommended way to use them. When multiple events are sent at the same time they will be internally queued and executed sequentially. Potentially it's possible to have multiple events queued when you need to send a new event which will make previous events obsolete (for example user want to cancel operation). In this case you can use [transitionWithQueueClear()](../API#transitionwithqueueclear) or [transitionEx()](../API#transitionex) to clear pending events:
 
 ```c++
 hsm.transitionWithQueueClear(MyEvents::EVENT_1);
@@ -140,11 +140,11 @@ Normally if you try to send event which is not handled in current state it will 
 
 
 ### Transitions priority
-Ideally, when designing state machine, you should avoid having multiple transitions which could be valid at the same time. This will make understanding of the logic and debugging easier. But if for some reason your state machine will contain such transition, hsmcpp library will still handle them in a deterministic and predictable manner:
+Ideally, when designing state machine, you should avoid having multiple transitions which could be valid at the same time. This will make understanding the logic and debugging easier. But if for some reason your state machine will contain such transition, hsmcpp library will still handle them in a deterministic and predictable manner:
 * all valid transitions will be executed is they are defined on the same level;
-* self transitions are always excuted before any outgoing transitions;
-* if transitions are defined on multiple levels (for example between substates and on the same level as parent):
-  * internal transitions between substates always have highest priority. Outer transitions **will be ignored**;
+* self transitions are always executed before any outgoing transitions;
+* if transitions are defined on multiple levels (for example between substates and on the same level as a parent):
+  * internal transitions between substates always have the highest priority. Outer transitions **will be ignored**;
 
 Let's check the following example:
 
@@ -162,12 +162,12 @@ Let's check the following example:
 
 ### Synchronous transitions
 Transitions can be executed synchronously using transitionEx() API. It was added mostly for testing purposes (since async unit tests are a headache) and _is strongly discouraged_ from usage in production code. But if you **really have to** then keep these things in mind:
-* All callbacks will still be executed on dispatcher's thread. So will have a deadlock if you trigger synchronous transition from HSM callback.
-* when using Glib based dispatcher you can't call sync transitions from Glib thread assigned to dispatcher (usually main thread). This will also result in deadlock.
+* All callbacks will still be executed on dispatcher's thread. So will have a deadlock if you trigger a synchronous transition from HSM callback.
+* when using Glib-based dispatcher you can't call sync transitions from Glib thread assigned to dispatcher (usually main thread). This will also result in deadlock.
 
 
 # Parallel
-Up until now our state machines were handling a single state at a time and no more than one state could have been active at any given moment. That's easy to define and handle, but imagine that we are using HSM to define behaviour of a system UI and have the following requirements:
+Up until now our state machines were handling a single state at a time and no more than one state could have been active at any given moment. That's easy to define and handle, but imagine that we are using HSM to define behavior of a system UI and have the following requirements:
 * embedded system with two displays;
 * each display can display any of the available UI applications (Media, Weather, Navigation);
 
@@ -177,9 +177,9 @@ Since any two of the 3 defined UI applications could be active at any given time
 [[/doc/wiki/wiki_features_parallel_usecase_navi.png|alt=wiki_features_parallel_usecase_navi]]
 [[/doc/wiki/wiki_features_parallel_usecase_weather.png|alt=wiki_features_parallel_usecase_weather]]
 
-But what if eventually our requirements get extended and now we also need to add interraction between these apps? For example ability to open weather forecast from Navigation. At this point things will start getting messy since we will have to manually synchronize 2 separate HSM in code.
+But what if eventually our requirements get extended and now we also need to add interaction between these apps? For example, ability to open weather forecast from Navigation. At this point, things will start getting messy since we will have to manually synchronize 2 separate HSM in code.
 
-All of this could be avoided by using parallel states feature. Essentually it allows HSM to have multiple active states and process their transitions in parallel.
+All of this could be avoided by using the parallel states feature. Essentially it allows HSM to have multiple active states and process their transitions in parallel.
 
 [[/doc/wiki/wiki_features_parallel_usecase.png|alt=wiki_features_parallel_usecase]]
 
@@ -207,11 +207,11 @@ hsm.registerTransition(MyStates::StateA,
                        &HandlerClass::event_1_condition);
 ```
 
-When defining HSM in SCXML format you can also use [<parallel>](https://www.w3.org/TR/scxml/#parallel) tag. This approach is a bit more restrictive and was added mostly for compatibility with SCXML format specification. Here is example from Qt Creator:
+When defining HSM in SCXML format you can also use [<parallel>](https://www.w3.org/TR/scxml/#parallel) tag. This approach is a bit more restrictive and was added mostly for compatibility with SCXML format specification. Here is an example from Qt Creator:
 
 ![Parallel in QtCreator](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/features/wiki_features_parallel_qtcreator.png)
 
-**Note:** it's important to understand that all transitions and callbacks are executed on a single thread. You you need actuall paralel execution of multiple state machines you would need to create multiple event dispatchers and handle such machines separately.
+**Note:** it's important to understand that all transitions and callbacks are executed on a single thread. If you need actual parallel execution of multiple state machines then you would need to create multiple event dispatchers and handle such machines separately.
 
 
 # Substates
@@ -219,18 +219,18 @@ Imagine we have the following state machine:
 
 [[/doc/wiki/wiki_features_substate_fsm_approach.png|alt=wiki_features_substate_fsm_approach]]
 
-In this example EVENT_CANCEL must be added for any state except _StateA_. With increasing complexity of your state machine this can become a signifficant issue for maintainance. So such logic could be simplified using substates:
+In this example EVENT_CANCEL must be added for any state except _StateA_. With increasing complexity of your state machine, this can become a significant issue for maintenance. So such logic could be simplified using substates:
 
 [[/doc/wiki/wiki_features_substate.png|alt=wiki_features_substate]]
 
-Substates allow states grouping to create a hierarchy inside your state machine. Any state could have substates added to it on the following conditions:
+Substates allow grouping of states to create a hierarchy inside your state machine. Any state could have substates added to it on the following conditions:
 * any state can have only one parent;
 * there is no depth limitations when creating substates, but circle inclusion is not allowed (A->B->C->A);
 * parent states can't have callbacks (it's possible to register them, but they will be ignored);
 * when state has substates an entry point must be specified;
 * multiple entry points can be specified.
 
-Entering a substate is considered an atomic operation which can't be interrupted.
+Entering a substate is considered an atomic operation that can't be interrupted.
 
 ### Usage
 Adding a new substate is done using [registerSubstate()](../API#registersubstate) API:

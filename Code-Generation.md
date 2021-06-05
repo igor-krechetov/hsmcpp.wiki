@@ -348,9 +348,12 @@ Implementation itself is very similar to a [HelloWorld example](../Getting-Start
 * you can generate your files anywhere, but doing it inside your build folder will prevent you from accidentally submitting them.
 
 ```C++
-#include <unistd.h>
+#include <chrono>
+#include <thread>
 #include <hsmcpp/HsmEventDispatcherSTD.hpp>
 #include "gen/SwitchHsmBase.hpp"
+
+using namespace std::chrono_literals;
 
 class SwitchHsm: public SwitchHsmBase
 {
@@ -362,14 +365,14 @@ protected:
     void onOff(const VariantList_t& args) override
     {
         printf("Off\n");
-        usleep(1000000);
+        std::this_thread::sleep_for(1000ms);
         transition(SwitchHsmEvents::SWITCH);
     }
 
     void onOn(const VariantList_t& args) override
     {
         printf("On\n");
-        usleep(1000000);
+        std::this_thread::sleep_for(1000ms);
         transition(SwitchHsmEvents::SWITCH);
     }
 };
@@ -390,9 +393,11 @@ int main(const int argc, const char**argv)
 
 
 # Generating PlantUML diagrams
-[PlantUML](https://plantuml.com) is an amazing tool that allows creating a lot of different diagram types using text files. Since I couldn't find any way to automatically generate images based on SCXML or expert them to PlantUML format I added additional functionality to scxml2gen application.
+[PlantUML](https://plantuml.com) is an amazing tool that allows creating a lot of different diagram types using text files. Since I couldn't find any way to automatically generate images based on SCXML or export them to PlantUML format I added additional functionality to scxml2gen application.
 
 To generate a PlantUML file from SCXML simply call:
 ```Shell
 python3 ./tools/scxml2gen/scxml2gen.py -plantuml -s ./tests/scxml/multilevel.scxml -o ./multilevel.plantuml
 ```
+
+You can also use CMake function generateHsmDiagram() to do it automatically during build. You can check example of its usage in [/examples/04_history/CMakeLists.txt](../blob/main/examples/04_history/CMakeLists.txt).

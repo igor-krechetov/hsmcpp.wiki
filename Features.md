@@ -285,7 +285,7 @@ Two types of history are supported:
 * shallow
 * deep
 
-*Note:* it's important to keep in mind, that when restoring history all corresponding callbacks will be called (on enter, on state, on exit).
+**Note:** it's important to keep in mind, that when restoring history all corresponding callbacks will be called (on enter, on state, on exit).
 
 ## Shallow history
 Shallow history pseudostate represents the most recent active substate of its parent state (but not the substates of that substate). A composite state can have at most one shallow history vertex. A transition coming into the shallow history state is equivalent to a transition coming into the most recent active substate of a state. The entry action of the state represented by the shallow history is performed.

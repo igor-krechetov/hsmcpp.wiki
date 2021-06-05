@@ -250,8 +250,8 @@ void SwitchHsmBase::configureHsm()
 
 ## Using custom templates
 scxml2gen comes with a predefined template for hpp and cpp files:
-* [/scxml2gen/template.cpp](../blob/main/scxml2gen/template.cpp)
-* [/scxml2gen/template.hpp](../blob/main/scxml2gen/template.hpp)
+* [/tools/scxml2gen/template.cpp](../blob/main/tools/scxml2gen/template.cpp)
+* [/tools/scxml2gen/template.hpp](../blob/main/tools/scxml2gen/template.hpp)
 
 It it doesnt satisfy your project needs you can define your own. Currently scxml2gen supports following variables:
 * **CLASS_NAME**: name of generated class (constructed as class name + suffix provided as arguments)
@@ -394,5 +394,5 @@ int main(const int argc, const char**argv)
 
 To generate a PlantUML file from SCXML simply call:
 ```Shell
-python3 ./scxml2gen/scxml2gen.py -plantuml -s ./tests/scxml/multilevel.scxml -o ./multilevel.plantuml
+python3 ./tools/scxml2gen/scxml2gen.py -plantuml -s ./tests/scxml/multilevel.scxml -o ./multilevel.plantuml
 ```

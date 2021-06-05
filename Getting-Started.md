@@ -65,7 +65,7 @@ Let's create the smallest state machine which would represent a switch button:
 
 For more complex examples see [/examples](../blob/main/examples) folder.
 
-For simplicity we are going to use STD dispatcher to avoid additional dependencies. Source code is available in [/examples/00_helloworld_std.cpp](../blob/main/examples/00_helloworld_std.cpp)
+For simplicity we are going to use STD dispatcher to avoid additional dependencies. Source code is available in [/examples/00_helloworld/00_helloworld_std.cpp](../blob/main/examples/00_helloworld/00_helloworld_std.cpp)
 
 ```C++
 #include <chrono>

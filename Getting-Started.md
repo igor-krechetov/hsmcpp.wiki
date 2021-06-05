@@ -118,7 +118,7 @@ int main(const int argc, const char**argv)
 ```
 
 ## CMake script (pkg-config)
-To use hsmcpp as a pkg-config module you can follow template: [/examples/cmake_templates/CMakeLists_pkgconfig.txt](../../blob/main/examples/cmake_templates/CMakeLists_pkgconfig.txt)
+To use hsmcpp as a pkg-config module you can follow template: [/examples/cmake_templates/CMakeLists_pkgconfig.txt](../blob/main/examples/cmake_templates/CMakeLists_pkgconfig.txt)
 
 ```CMake
 # This is example showing how to use hsmcpp through pkg-config
@@ -143,7 +143,7 @@ target_link_libraries(${BINARY_NAME} PUBLIC ${HSMCPP_LDFLAGS})
 ```
 
 ## CMake script (as source code)
-To compile hsmcpp together with your project you can follow template: [/examples/cmake_templates/CMakeLists_pkgconfig.txt](../../blob/main/examples/cmake_templates/CMakeLists_pkgconfig.txt)
+To compile hsmcpp together with your project you can follow template: [/examples/cmake_templates/CMakeLists_pkgconfig.txt](../blob/main/examples/cmake_templates/CMakeLists_pkgconfig.txt)
 
 ```CMake
 # This is an example showing how to use hsmcpp library as a source code
@@ -183,7 +183,7 @@ The downsides of this approach are:
 * dependency on Internet connection availability and GitHub;
 * a bit longer clean build time due to the necessity to download hsmcpp library files (since files are stored in your temporary build folder).
 
-You can use this CMake template: [/examples/cmake_templates/CMakeLists_fetch.txt](../../blob/main/examples/cmake_templates/CMakeLists_fetch.txt)
+You can use this CMake template: [/examples/cmake_templates/CMakeLists_fetch.txt](../blob/main/examples/cmake_templates/CMakeLists_fetch.txt)
 
 ```CMake
 # This is an example showing how to use hsmcpp library directly from GitHub

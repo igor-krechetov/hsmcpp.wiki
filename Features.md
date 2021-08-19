@@ -144,7 +144,7 @@ Normally if you try to send event which is not handled in current state it will 
 
 ### Transitions priority
 Ideally, when designing state machine, you should avoid having multiple transitions which could be valid at the same time. This will make understanding the logic and debugging easier. But if for some reason your state machine will contain such transition, hsmcpp library will still handle them in a deterministic and predictable manner:
-* all valid transitions will be executed is they are defined on the same level;
+* all valid transitions will be executed if they are defined on the same level;
 * self transitions are always executed before any outgoing transitions;
 * if transitions are defined on multiple levels (for example between substates and on the same level as a parent):
   * internal transitions between substates always have the highest priority. Outer transitions **will be ignored**;

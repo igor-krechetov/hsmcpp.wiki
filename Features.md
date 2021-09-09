@@ -14,9 +14,12 @@
 * [History](#history)
   * [Shallow history](#shallow-history)
   * [Deep history](#deep-history)
+* [Timers](#timers)
+  * [Usage](#usage-2)
+* [Working with Variant values](#working-with-variant-type)
 
 # Overview
-**hsmcpp** allows to use hierarchical state machine (HSM) in your project without worrying about the mechanism itself and instead focus on the structure and logic. I will not cover basics of HSM and instead will focus on how to use the library. You can familiarize yourself with HSM concept and terminology here:
+  **hsmcpp* allows to use hierarchical state machine (HSM) in your project without worrying about the mechanism itself and instead focus on the structure and logic. I will not cover basics of HSM and instead will focus on how to use the library. You can familiarize yourself with HSM concept and terminology here:
 * [Introduction to Hierarchical State Machines](https://barrgroup.com/embedded-systems/how-to/introduction-hierarchical-state-machines)
 * [Wikipedia: UML state machine](https://en.wikipedia.org/wiki/UML_state_machine)
 * [Hierarchical Finite State Machine for AI Acting Engine](https://towardsdatascience.com/hierarchical-finite-state-machine-for-ai-acting-engine-9b24efc66f2)
@@ -112,12 +115,14 @@ hsm.registerTransition(MyStates::StateA,
                        MyEvents::EVENT_1,
                        &hsmHandler,
                        &HandlerClass::on_event_1_transition,
-                       &HandlerClass::event_1_condition);
+                       &HandlerClass::event_1_condition,
+                       true);
 hsm.registerTransition(MyStates::StateA,
                        MyStates::StateB,
                        MyEvents::EVENT_1,
-                       [](const VariantList_t& args){ ... },
-                       [](const VariantList_t& args){ ... return true; });
+                       [](const VariantVector_t& args){ ... },
+                       [](const VariantVector_t& args){ ... return true; },
+                       true);
 ```
 
 Call [transition()](../API#transition) API to trigger a transition.
@@ -139,7 +144,10 @@ Normally if you try to send event which is not handled in current state it will 
 * pending events
 * conditions assigned to transitions
 
-**Note:** it is still possible for HSM to reject your event if after isTransitionPossible() some other thread will manage to trigger another transition be careful when using it in multi-threaded environment.
+  **Note:* it is still possible for HSM to reject your event if after isTransitionPossible() some other thread will manage to trigger another transition be careful when using it in multi-threaded environment.
+
+### Conditional transitions
+Sometimes transition should be executed only when a specific condition is met. This could be achieved by setting condition callback and expected value. Transition will be ignored if value returned by callback doesnt match expected one.
 
 
 ### Transitions priority
@@ -153,18 +161,18 @@ Let's check the following example:
 
 [[/doc/wiki/wiki_features_transition_priorities.png|alt=wiki_features_transition_priorities]]
 
-* If **StateA** is active and **EVENT_1** is triggered:
-  * first self transition for **StateA** will be executed;
+  * If **StateA* is active and **EVENT_1* is triggered:
+    * first self transition for **StateA* will be executed;
   * both states B and C will be activated (see [Parallel](#parallel) section for details).
-* If **StateD** is active and **EVENT_3** is triggered:
+  * If **StateD* is active and **EVENT_3* is triggered:
   * only StateD->StateE transition will be executed since internal transitions have higher priority.
-* If **StateE** is active and **EVENT_3** is triggered:
-  * first self transition for **ParentState** will be executed;
+  * If **StateE* is active and **EVENT_3* is triggered:
+    * first self transition for **ParentState* will be executed;
   * then ParentState->StateF transition will be executed.
 
 
 ### Synchronous transitions
-Transitions can be executed synchronously using transitionEx() API. It was added mostly for testing purposes (since async unit tests are a headache) and _is strongly discouraged_ from usage in production code. But if you **really have to** then keep these things in mind:
+  Transitions can be executed synchronously using transitionEx() API. It was added mostly for testing purposes (since async unit tests are a headache) and _is strongly discouraged_ from usage in production code. But if you **really have to* then keep these things in mind:
 * All callbacks will still be executed on dispatcher's thread. So will have a deadlock if you trigger a synchronous transition from HSM callback.
 * when using Glib-based dispatcher you can't call sync transitions from Glib thread assigned to dispatcher (usually main thread). This will also result in deadlock.
 
@@ -214,7 +222,7 @@ When defining HSM in SCXML format you can also use [<parallel>](https://www.w3.o
 
 ![Parallel in QtCreator](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/features/wiki_features_parallel_qtcreator.png)
 
-**Note:** it's important to understand that all transitions and callbacks are executed on a single thread. If you need actual parallel execution of multiple state machines then you would need to create multiple event dispatchers and handle such machines separately.
+  **Note:* it's important to understand that all transitions and callbacks are executed on a single thread. If you need actual parallel execution of multiple state machines then you would need to create multiple event dispatchers and handle such machines separately.
 
 
 # Substates
@@ -243,7 +251,7 @@ hsm.registerSubstate(MyStates::ParentState, MyStates::StateB, true));
 hsm.registerSubstate(MyStates::ParentState, MyStates::StateC));
 ```
 
-Note that **ParentState** must be a part of **MyStates** enum as any other state.
+  Note that **ParentState* must be a part of **MyStates* enum as any other state.
 
 
 ### Multiple entry points
@@ -266,10 +274,10 @@ When determining which entry point to activate hsmcpp follows these rules:
 * if none of the conditional entry points match outer transition -> non-conditional entry points will be activated.
 
 Here is how above example will treated by HSM:
-* when entering **Playback** state from **Idle** it will activate only **Paused** substate;
+  * when entering **Playback* state from **Idle* it will activate only **Paused* substate;
   * we have conditional transition, but LOAD != RESTART_DONE;
-* when entering **Playback** state from **Restart** it will activate only **Playing** substate;
-  * since there is a matching conditional entry point transition to **Paused** will be ignored.
+  * when entering **Playback* state from **Restart* it will activate only **Playing* substate;
+    * since there is a matching conditional entry point transition to **Paused* will be ignored.
 
 
 # History
@@ -285,14 +293,14 @@ Two types of history are supported:
 * shallow
 * deep
 
-**Note:** it's important to keep in mind, that when restoring history all corresponding callbacks will be called (on enter, on state, on exit).
+  **Note:* it's important to keep in mind, that when restoring history all corresponding callbacks will be called (on enter, on state, on exit).
 
 ## Shallow history
 Shallow history pseudostate represents the most recent active substate of its parent state (but not the substates of that substate). A composite state can have at most one shallow history vertex. A transition coming into the shallow history state is equivalent to a transition coming into the most recent active substate of a state. The entry action of the state represented by the shallow history is performed.
 
 A shallow history is indicated by a small circle containing an **"H"**. It applies to the state that contains it.
 
-Let's look at the example. Let's say we have this state machine with **StateE** being currently active:
+  Let's look at the example. Let's say we have this state machine with **StateE* being currently active:
 
 [[/doc/wiki/wiki_features_history_shallow_01.png|alt=wiki_features_history_shallow_01]]
 
@@ -317,10 +325,120 @@ Let's look at the example. We have exactly same state machine, but now history t
 
 [[/doc/wiki/wiki_features_history_deep_01.png|alt=wiki_features_history_deep_01]]
 
-While moving to StateD, HSM will save **StateE** as a history target for Parent1:
+  While moving to StateD, HSM will save **StateE* as a history target for Parent1:
 
 [[/doc/wiki/wiki_features_history_deep_02.png|alt=wiki_features_history_deep_02]]
 
 So after E2 transition to history state, our HSM will look exactly same as it's initial version:
 
 [[/doc/wiki/wiki_features_history_deep_01.png|alt=wiki_features_history_deep_01]]
+
+
+# Timers
+Timers are used to initiate transition logic from within HSM without any additional code. Some common examples of timers usage are:
+* cancel ongoing operation due to timeout;
+* repeating operation after delay.
+
+## Usage
+To use a timer in your HSM you first need to register it using this API:
+
+```c++
+void registerTimer(const TimerID_t timerID, const HsmEventEnum event);
+```
+
+* timerID - can be any value, but must be unique withing this instance of HSM;
+* event - event which should be triggered when timer expires.
+
+Interacting with timers is part of state actions. You can start, stop or restart any of the registered timers. Actions could be added using:
+
+```c++
+bool registerStateAction(const HsmStateEnum state,
+                         const StateActionTrigger actionTrigger,
+                         const StateAction action,
+                         Args... args);
+```
+
+At the moment two triggers are supported:
+
+```c++
+enum class StateActionTrigger {
+    ON_STATE_ENTRY,
+    ON_STATE_EXIT
+};
+```
+Depending on the action type you need to provide different arguments:
+* StateAction::START_TIMER
+  * ARGS: int timerID, int intervalMs, bool singleshot
+* StateAction::STOP_TIMER
+  * ARGS: int timerID
+* StateAction::RESTART_TIMER
+  * ARGS: int timerID
+
+These actions behave as follows:
+* start timer
+  * starts a singleshot or repeating timer. singleshot timer will fire only once and then will stay idle until started again;
+  * does nothing if timerID or interval are invalid;
+  * does nothing if requested timer is already running;
+* stop timer
+  * stops running timer without trigerring anything;
+  * does nothing if requested timer is not running;
+* restart timer
+  * restarts timer with the same interval and mode (singleshot or repeating) as were specified in start timer;
+  * does nothing if timer is not running;
+
+  **Note:* trying to restart expired singleshot timer will do nothing since this timer is considered as "not running". Use "start timer" instead.
+
+
+# Working with Variant values
+Due to C++11 not having std::variant type, HSMCPP comes with it's own implementation of Variant container. It supports all basic types and some variations of STD containers.
+
+## Supported types
+* BYTE_1 (int8_t)
+* BYTE_2 (int16_t)
+* BYTE_4 (int32_t)
+* BYTE_8 (int64_t)
+* UBYTE_1 (uint8_t)
+* UBYTE_2 (uint16_t)
+* UBYTE_4 (uint32_t)
+* UBYTE_8 (uint64_t)
+* DOUBLE (double)
+* BOOL (bool)
+* STRING (std::string)
+* BYTEARRAY (std::vector<char>)
+* LIST (std::list<Variant>)
+* VECTOR (std::vector<Variant>)
+* DICTIONARY (std::map<Variant, Variant>)
+* PAIR (std::pair<Variant, Variant>)
+
+## Working with Variant type
+
+To create a Variant from a basic type:
+
+```c++
+Variant v1(7);
+Variant v2 = Variant::make(7);
+```
+
+To get value our of Variant container you can use one of the toXXXXX() functions or value<T>():
+
+```c++
+Variant v1("abc");
+std::string s1 = v1.toString();
+std::string s2 = *(v1.value<std::string>());
+```
+
+The difference between these two approaches is that toXXXXX() functions also try to convert internal value to requested type while value<T>() returns a pointer to internal data.
+
+* toXXXXX()
+  * pros
+    * easy to use
+    * automatically converts types (if possible)
+  * cons
+    * slower
+    * some types are not available (for example only toInt64() and toUInt64() for numeric values)
+* value<T>()
+  * pros
+    * fast
+  * cons
+    * unsafe
+    * users are responsible to make sure they are using correct data type

@@ -1,11 +1,16 @@
 * [Overview](#overview)
 * [SCXML](#scxml)
-  * [SCXML editors](#scxml-editors)
-* [Using scxml2gen](#using-scxml2gen)
-  * [Command line arguments](#command-line-arguments)
   * [Limitations and requirements for SCXML files](#limitations-and-requirements-for-scxml-files)
     * [Supported SCXML tags and attributes](#supported-scxml-tags-and-attributes)
     * [Specifying callbacks](#specifying-callbacks)
+  * [SCXML editors](#scxml-editors)
+  * [Using Qt Creator](#using-qt-creator)
+    * [Specifying callbacks in editor](#specifying-callbacks-in-editor)
+    * [Working with timers](#working-with-timers)
+    * [Conditional transitions](#conditional-transitions)
+    * [Conditional entry points](#conditional-entry-points)
+* [Using scxml2gen](#using-scxml2gen)
+  * [Command line arguments](#command-line-arguments)
   * [Code generation example](#code-generation-example)
     * [SwitchHsmBase.hpp](#switchhsmbasehpp)
     * [SwitchHsmBase.cpp](#switchhsmbasecpp)
@@ -32,67 +37,6 @@ _SCXML is able to describe complex finite state machines. For example, it is pos
 
 SCXML format specification can be found on [W3 official website](https://www.w3.org/TR/scxml).
 
-## SCXML editors
-There doesn't seem to be too many available free SCXML editors. Here are the ones worth mentioning:
-* [Qt Creator](https://doc.qt.io/qtcreator/creator-scxml.html).
-  * The easiest one to start with, though personally, I feel like arranging transitions is a bit sloppy. I hope they will add "snap-to-grid" feature in future releases.
-  * **Note:** using _parallel_ element in version 4.14.2 on Ubuntu **crashes editor when saving file**. This happens after editing state machine for awhile and doesn't seem to occur if only a couple of modifications were made. Hopefully will get fixed.
-![Editing HSM in Qt Creator](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/editor_qt.png)
-
-* [scxmlgui](https://github.com/fmorbini/scxmlgui)
-  * Simple editor written in Java. Requires a bit more manual writing than Qt Creator, but does the job.
-  * compiled binary can be found [here](https://github.com/fmorbini/scxmlgui/blob/master/extra/fsm-editor.jar)
-
-![Editing HSM in scxmlgui](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/editor_scxmlgui.png)
-
-* [YAKINDU Statechart Tools](https://www.itemis.com/en/yakindu/state-machine/documentation/user-guide/inst_installing_yakindu_statechart_tools)
-  * This one comes with a lot of extra stuff, but what's important is that it has a state machine editor and a way to [export it in SCXML format](https://www.itemis.com/en/yakindu/state-machine/documentation/user-guide/scxml_integration).
-  * This one is commercial but has a free license for personal use.
-* [ScxmlEditor](https://github.com/alexzhornyak/ScxmlEditor-Tutorial)
-  * Windows only. Available only as a binary.
-
-
-# Using scxml2gen
-## Command line arguments
-scxml2gen works in two modes:
-* C++ code generation
-* plantuml state diagram generation
-
-To get a list of supported arguments run:
-
-```Shell
-scxml2gen.py -h
-```
-
-```
-usage: scxml2gen.py [-h] (-code | -plantuml) -scxml SCXML [-class_name CLASS_NAME] [-class_suffix CLASS_SUFFIX] [-template_hpp TEMPLATE_HPP] [-template_cpp TEMPLATE_CPP] [-dest_hpp DEST_HPP] [-dest_cpp DEST_CPP]
-                    [-dest_dir DEST_DIR] [-out OUT]
-
-State machine code/diagram generator
-
-optional arguments:
-  -h, --help            show this help message and exit
-  -code                 generate C++ code based on hsmcpp library. Supported arguments: -class_name, -class_suffix, -template_hpp, -template_cpp, -dest_hpp, -dest_cpp, -dest_dir
-  -plantuml             generate plantuml state diagram
-  -scxml SCXML, -s SCXML
-                        path to state machine in SCXML format
-  -class_name CLASS_NAME, -c CLASS_NAME
-                        class name used in generated code
-  -class_suffix CLASS_SUFFIX, -cs CLASS_SUFFIX
-                        suffix to append to class name (default: Base)
-  -template_hpp TEMPLATE_HPP, -thpp TEMPLATE_HPP
-                        path to HPP template file
-  -template_cpp TEMPLATE_CPP, -tcpp TEMPLATE_CPP
-                        path to CPP template file
-  -dest_hpp DEST_HPP, -dhpp DEST_HPP
-                        path to file in which to store generated HPP content (default: ClassSuffixBase.hpp)
-  -dest_cpp DEST_CPP, -dcpp DEST_CPP
-                        path to file in which to store generated CPP content (default: ClassSuffixBase.cpp)
-  -dest_dir DEST_DIR, -d DEST_DIR
-                        path to folder where to store generated files (ignored if -dest_hpp and -dest_cpp are provided)
-  -out OUT, -o OUT      path for storing generated Plantuml file (only for -plantuml)
-```
-
 
 ## Limitations and requirements for SCXML files
 SCXML format was designed to describe both structure and implementation inside a single file. But since we are using it only to define structure a lot of SCXML features will be ignored.
@@ -113,6 +57,7 @@ SCXML format was designed to describe both structure and implementation inside a
 * \<initial>
 * \<final>
   * id
+* \<history>
 * \<onentry>
 * \<onexit>
 * \<invoke>
@@ -162,6 +107,143 @@ There are 5 types of callbacks that could be defined for HSM:
 ```
 
 Callback names should comply with C++ identifier naming rules.
+
+
+## SCXML editors
+There doesn't seem to be too many available free SCXML editors. Here are the ones worth mentioning:
+* [Qt Creator](https://doc.qt.io/qtcreator/creator-scxml.html).
+  * The easiest one to start with, though personally, I feel like arranging transitions is a bit sloppy. I hope they will add "snap-to-grid" feature in future releases.
+  * **Note:** using _parallel_ element in version 4.14.2 on Ubuntu **crashes editor when saving file**. This happens after editing state machine for awhile and doesn't seem to occur if only a couple of modifications were made. Hopefully will get fixed.
+![Editing HSM in Qt Creator](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/editor_qt.png)
+
+* [scxmlgui](https://github.com/fmorbini/scxmlgui)
+  * Simple editor written in Java. Requires a bit more manual writing than Qt Creator, but does the job.
+  * compiled binary can be found [here](https://github.com/fmorbini/scxmlgui/blob/master/extra/fsm-editor.jar)
+
+![Editing HSM in scxmlgui](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/editor_scxmlgui.png)
+
+* [YAKINDU Statechart Tools](https://www.itemis.com/en/yakindu/state-machine/documentation/user-guide/inst_installing_yakindu_statechart_tools)
+  * This one comes with a lot of extra stuff, but what's important is that it has a state machine editor and a way to [export it in SCXML format](https://www.itemis.com/en/yakindu/state-machine/documentation/user-guide/scxml_integration).
+  * This one is commercial but has a free license for personal use.
+* [ScxmlEditor](https://github.com/alexzhornyak/ScxmlEditor-Tutorial)
+  * Windows only. Available only as a binary.
+
+
+## Using Qt Creator
+Basics of how to define a state machine in Qt Creator can be checked here:
+* [Editing State Charts in Qt Creator](https://doc.qt.io/qtcreator/creator-scxml.html)
+* [Qt SCXML and state machine tooling in Qt Creator](https://www.youtube.com/watch?v=9xqhq9nDiOg)
+
+Now let's go through working with hsmcpp specific features.
+
+### Specifying callbacks in editor
+There are 4 types of callbacks (see [States](./Features#states) and [Transitions](./Features#transitions) for details):
+* state entering
+* state changed
+* state exiting
+* transition
+
+They are specified as a C++ callback name which will be generated in HSM class.
+
+State changed callback can be specified in **state->Invoke->srcexp** or **state->Invoke->src**:
+![State callback](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_01_state_callback.png)
+
+State entering callback can be specified in **state->onentry->script->Content**:
+![State entering callback](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_01_entering_callback.png)
+
+State exiting callback can be specified in **state->onexit->script->Content**:
+![State exiting callback](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_01_exiting_callback.png)
+
+Transition callback can be specified in **transition->script->Content**:
+![State exiting callback](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_01_transition_callback.png)
+
+### Working with timers
+[Timers](./Features#timers) in HSM provide following operations:
+* start timer
+* stop timer
+* restart timer
+* trigger transition on timer
+
+Start, stop and restart actions can be specified in:
+* state->onentry
+* state->onexit
+
+![Timer start action](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_02_timer_action.png)
+
+Command format is:
+* _start_timer(<timer_id>, <interval in milliseconds>, <is singleshot: true | false>)_
+* _stop_timer(<timer_id>)_
+* _restart_timer(<timer_id>)_
+
+Using any of the above timer actions will result in availability of timer event.
+Name format: **ON_TIMER_<timer_id>**
+![Timer transition](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_03_timer_transition.png)
+
+### Conditional transitions
+Condition for transitions can be specified in **transition->cond**:
+![Conditional transition](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_04_transition_cond.png)
+
+Possible formats:
+* *<callback_name> is false*
+* *<callback_name> is true*
+* *<callback name>* (same as "is true")
+
+### Conditional entry points
+Hsmcpp library supports [conditional entry points](./Features#conditional-entry-points), but defining them through editor directly is not possible.
+
+First, create your substates, define an entry point and add a single transition.
+![Multiple entries](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_05_multiple_entriepoints_1.png)
+
+Now you need to save the file and open SCXML file in some text editor (Qt Creator doesn't allow editing SCXML files directly). Find your <initial> section.
+![Original XML](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_05_multiple_entriepoints_2.png)
+
+Modify it to look like this (ignore <qt:editorinfo> tag). Add as many transitions as you need.
+![Modified XML](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_05_multiple_entriepoints_3.png)
+
+After reloading SCXML file in Qt Creator your HSM should look like this.
+![Conditional entry points](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_05_multiple_entriepoints_4.png)
+
+
+# Using scxml2gen
+## Command line arguments
+scxml2gen works in two modes:
+* C++ code generation
+* plantuml state diagram generation
+
+To get a list of supported arguments run:
+
+```Shell
+scxml2gen.py -h
+```
+
+```
+usage: scxml2gen.py [-h] (-code | -plantuml) -scxml SCXML [-class_name CLASS_NAME] [-class_suffix CLASS_SUFFIX] [-template_hpp TEMPLATE_HPP] [-template_cpp TEMPLATE_CPP] [-dest_hpp DEST_HPP] [-dest_cpp DEST_CPP]
+                    [-dest_dir DEST_DIR] [-out OUT]
+
+State machine code/diagram generator
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -code                 generate C++ code based on hsmcpp library. Supported arguments: -class_name, -class_suffix, -template_hpp, -template_cpp, -dest_hpp, -dest_cpp, -dest_dir
+  -plantuml             generate plantuml state diagram
+  -scxml SCXML, -s SCXML
+                        path to state machine in SCXML format
+  -class_name CLASS_NAME, -c CLASS_NAME
+                        class name used in generated code
+  -class_suffix CLASS_SUFFIX, -cs CLASS_SUFFIX
+                        suffix to append to class name (default: Base)
+  -template_hpp TEMPLATE_HPP, -thpp TEMPLATE_HPP
+                        path to HPP template file
+  -template_cpp TEMPLATE_CPP, -tcpp TEMPLATE_CPP
+                        path to CPP template file
+  -dest_hpp DEST_HPP, -dhpp DEST_HPP
+                        path to file in which to store generated HPP content (default: ClassSuffixBase.hpp)
+  -dest_cpp DEST_CPP, -dcpp DEST_CPP
+                        path to file in which to store generated CPP content (default: ClassSuffixBase.cpp)
+  -dest_dir DEST_DIR, -d DEST_DIR
+                        path to folder where to store generated files (ignored if -dest_hpp and -dest_cpp are provided)
+  -out OUT, -o OUT      path for storing generated Plantuml file (only for -plantuml)
+```
 
 
 ## Code generation example

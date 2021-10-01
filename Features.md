@@ -2,6 +2,7 @@
 * [Overview](#overview)
 * [Events](#events)
 * [States](#states)
+  * [State actions](#state-actions)
 * [Transitions](#transitions)
   * [Usage](#usage)
   * [Transitions priority](#transitions-priority)
@@ -89,6 +90,59 @@ hsm.registerState<HandlerClass>(MyStates::StateA,
                                 &HandlerClass::on_exiting_a);
 ```
 Note that if you explicitly need to pass nullptr (as in the last example) you will need to provide class name as a template parameter.
+
+
+## State actions
+Besides implementing logic inside HSM callbacks it's possible to define some operations as state actions. These actions are built-in commands that are executed automatically based on HSM activity.
+
+Actions could be added using:
+
+```c++
+bool registerStateAction(const HsmStateEnum state,
+                         const StateActionTrigger actionTrigger,
+                         const StateAction action,
+                         Args... args);
+```
+
+At the moment two triggers are supported:
+
+```c++
+enum class StateActionTrigger {
+    ON_STATE_ENTRY,
+    ON_STATE_EXIT
+};
+```
+
+* *StateActionTrigger::ON_STATE_ENTRY* will execute action when _entering_ a state;
+* *StateActionTrigger::ON_STATE_EXIT*  will execute action when _exiting_ a state.
+
+**Note:** actions will be executed *only if* ongoing transition wasn't blocked by entry/exit callbacks.
+
+Supported actions are:
+* **StateAction::START_TIMER**
+  * **ARGS:** int timerID, int intervalMs, bool singleshot
+  * **Description**
+    * starts a singleshot or repeating timer. singleshot timer will fire only once and then will stay idle until started again;
+    * does nothing if timerID or interval are invalid;
+    * does nothing if requested timer is already running;
+* **StateAction::STOP_TIMER**
+  * **ARGS:** int timerID
+  * **Description**
+    * stops running timer without trigerring anything;
+    * does nothing if requested timer is not running;
+* **StateAction::RESTART_TIMER**
+  * **ARGS:** int timerID
+  * **Description**
+    * restarts timer with the same interval and mode (singleshot or repeating) as were specified in start timer;
+    * does nothing if timer is not running;
+    * **Note:** trying to restart expired singleshot timer will do nothing since this timer is considered as "not running". Use "start timer" instead.
+* **StateAction::TRANSITION**
+  * **ARGS:** int eventID, {arg1, arg2, ...}
+  * **Description**
+    * add specified event with it's arguments to the end of transition queue;
+
+See [Timers chapter](#timers) for details regarding their usage.
+
 
 # Transitions
 [[/doc/wiki/wiki_features_transition.png|alt=wiki_features_transition]]
@@ -349,44 +403,7 @@ void registerTimer(const TimerID_t timerID, const HsmEventEnum event);
 * timerID - can be any value, but must be unique withing this instance of HSM;
 * event - event which should be triggered when timer expires.
 
-Interacting with timers is part of state actions. You can start, stop or restart any of the registered timers. Actions could be added using:
-
-```c++
-bool registerStateAction(const HsmStateEnum state,
-                         const StateActionTrigger actionTrigger,
-                         const StateAction action,
-                         Args... args);
-```
-
-At the moment two triggers are supported:
-
-```c++
-enum class StateActionTrigger {
-    ON_STATE_ENTRY,
-    ON_STATE_EXIT
-};
-```
-Depending on the action type you need to provide different arguments:
-* StateAction::START_TIMER
-  * ARGS: int timerID, int intervalMs, bool singleshot
-* StateAction::STOP_TIMER
-  * ARGS: int timerID
-* StateAction::RESTART_TIMER
-  * ARGS: int timerID
-
-These actions behave as follows:
-* start timer
-  * starts a singleshot or repeating timer. singleshot timer will fire only once and then will stay idle until started again;
-  * does nothing if timerID or interval are invalid;
-  * does nothing if requested timer is already running;
-* stop timer
-  * stops running timer without trigerring anything;
-  * does nothing if requested timer is not running;
-* restart timer
-  * restarts timer with the same interval and mode (singleshot or repeating) as were specified in start timer;
-  * does nothing if timer is not running;
-
-  **Note:* trying to restart expired singleshot timer will do nothing since this timer is considered as "not running". Use "start timer" instead.
+Interacting with timers is part of [State actions](#state-actions) so registerStateAction() API should be used. You can start, stop or restart any of the registered timers.
 
 
 # Working with Variant values

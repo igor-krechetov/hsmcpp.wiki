@@ -6,7 +6,7 @@
   * [SCXML editors](#scxml-editors)
   * [Using Qt Creator](#using-qt-creator)
     * [Specifying callbacks in editor](#specifying-callbacks-in-editor)
-    * [Working with timers](#working-with-timers)
+    * [Working with timers and actions](#working-with-timers-and-actions)
     * [Conditional transitions](#conditional-transitions)
     * [Conditional entry points](#conditional-entry-points)
 * [Using scxml2gen](#using-scxml2gen)
@@ -157,23 +157,26 @@ State exiting callback can be specified in **state->onexit->script->Content**:
 Transition callback can be specified in **transition->script->Content**:
 ![State exiting callback](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_01_transition_callback.png)
 
-### Working with timers
-[Timers](./Features#timers) in HSM provide following operations:
+### Working with timers and actions
+[State actions](./Features#state-actions) in HSM provide following operations:
 * start timer
 * stop timer
 * restart timer
 * trigger transition on timer
+* trigger a regular transition
 
-Start, stop and restart actions can be specified in:
+Actions can be specified in:
 * state->onentry
 * state->onexit
 
 ![Timer start action](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/editors/qt_02_timer_action.png)
 
 Command format is:
-* _start_timer(<timer_id>, <interval in milliseconds>, <is singleshot: true | false>)_
+* _start_timer(<timer_id>, < interval in milliseconds >, <is singleshot: true | false>)_
 * _stop_timer(<timer_id>)_
 * _restart_timer(<timer_id>)_
+* _transition(<event_id>, {arg1, arg2, ...})_
+  * **Note:** arguments are optional. at the moment only strings and numbers are supported
 
 Using any of the above timer actions will result in availability of timer event.
 Name format: **ON_TIMER_<timer_id>**
@@ -186,7 +189,7 @@ Condition for transitions can be specified in **transition->cond**:
 Possible formats:
 * *<callback_name> is false*
 * *<callback_name> is true*
-* *<callback name>* (same as "is true")
+* *<callback_name>* (same as "is true")
 
 ### Conditional entry points
 Hsmcpp library supports [conditional entry points](./Features#conditional-entry-points), but defining them through editor directly is not possible.
@@ -339,8 +342,10 @@ It it doesnt satisfy your project needs you can define your own. Currently scxml
 * **CLASS_NAME**: name of generated class (constructed as class name + suffix provided as arguments)
 * **ENUM_STATES**: name of the enum containing HSM states (constructed as class name + "States")
 * **ENUM_EVENTS**: name of the enum containing HSM events (constructed as class name + "Events")
-* **ENUM_STATES_DEF**: comma separated state names (each state will be placed on a new line)
-* **ENUM_EVENTS_DEF**: comma separated event names (each event will be placed on a new line)
+* **ENUM_TIMERS**: name of the enum containing HSM timers (constructed as class name + "Timers")
+* **ENUM_STATES_ITEM**: (**BLOCK item**) list of state names
+* **ENUM_EVENTS_ITEM**: (**BLOCK item**) list of event names
+* **ENUM_TIMERS_ITEM**: (**BLOCK item**) list of timer names
 * **INITIAL_STATE**: name of the initial state
 * **HSM_STATE_ACTIONS**: declaration of HSM onStateChanged callbacks (each function is placed on a new line)
 * **HSM_STATE_ENTERING_ACTIONS**: declaration of HSM onEntering callbacks (each function is placed on a new line)
@@ -351,6 +356,8 @@ It it doesnt satisfy your project needs you can define your own. Currently scxml
 * **REGISTER_STATES**: code registering all HSM states
 * **REGISTER_SUBSTATES**: code registering all HSM substates
 * **REGISTER_TRANSITIONS**: code registering all HSM transitions
+* **REGISTER_TIMERS**: code registering all HSM timers
+* **REGISTER_ACTIONS**: code registering all HSM actions
 
 Variables can be referenced in two ways:
 * @VARIABLE@: inserts variable as-is (for example: _@CLASS_NAME@ => SwitchHsmBase_)
@@ -461,7 +468,7 @@ protected:
 
 int main(const int argc, const char**argv)
 {
-    std::shared_ptr<HsmEventDispatcherSTD> dispatcher = std::make_shared<HsmEventDispatcherSTD>();
+    std::shared_ptr<hsmcpp::HsmEventDispatcherSTD> dispatcher = std::make_shared<hsmcpp::HsmEventDispatcherSTD>();
     SwitchHsm hsm;
 
     hsm.initialize(dispatcher);

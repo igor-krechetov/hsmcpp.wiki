@@ -5,6 +5,8 @@
   * [State actions](#state-actions)
 * [Transitions](#transitions)
   * [Usage](#usage)
+  * [Self transitions](#self-transitions)
+  * [Conditional transitions](#conditional-transitions)
   * [Transitions priority](#transitions-priority)
   * [Synchronous transitions](#synchronous-transitions)
 * [Parallel](#parallel)
@@ -198,7 +200,52 @@ Normally if you try to send event which is not handled in current state it will 
 * pending events
 * conditions assigned to transitions
 
-  **Note:* it is still possible for HSM to reject your event if after isTransitionPossible() some other thread will manage to trigger another transition be careful when using it in multi-threaded environment.
+  **Note:** it is still possible for HSM to reject your event if after isTransitionPossible() some other thread will manage to trigger another transition be careful when using it in multi-threaded environment.
+
+### Self transitions
+Self-transitions are transitions for which starting and target states are the same.
+
+[[/doc/wiki/wiki_features_transition_self_simple.png|alt=simple self transition]]
+
+To register a self-transition use [registerSelfTransition()](../API#registerselftransition) API:
+
+```c++
+hsm.registerSelfTransition(MyStates::StateA,
+                           MyEvents::EVENT_1,
+                           TransitionType::INTERNAL,
+                           &hsmHandler,
+                           &HandlerClass::on_event_1_transition,
+                           &HandlerClass::event_1_condition,
+                           true);
+
+hsm.registerSelfTransition(MyStates::StateA,
+                           MyEvents::EVENT_1,
+                           TransitionType::INTERNAL,
+                           [](const VariantVector_t& args){ ... },
+                           [](const VariantVector_t& args){ ... return true; },
+                           true);
+```
+
+**Note:** though using registerSelfTransition() is a recommended way for defining self-transitions, you can also use [registerTransition()](../API#registertransition) API. Keep in mind that in this case transition type will be automatically set to **"external"**.
+
+There are 2 types of self-transitions:
+* **external**
+    * During external transition, state machine exits current active state and returns back to it right away. This results in all entry, exit and state actions being invoked. This also affects substates if current state contains any.
+* **internal**
+    * An internal transition does not allow the exit and entry actions to be executed. So only transition callback will be executed without any impact on active states.
+
+Difference between these two types can be demonstrated with this example:
+[[/doc/wiki/wiki_features_transition_self.png|alt=self transition example]]
+
+Let's assume **StateC** is currently active. If EVENT_INTERNAL is triggered then only following callbacks will be executed:
+
+[[/doc/wiki/wiki_features_transition_self_internal.png|alt=self transition internal]]
+
+If EVENT_EXTERNAL is triggered then all corresponding exit/enter callbacks will be processed:
+
+[[/doc/wiki/wiki_features_transition_self_external.png|alt=self transition external]]
+
+**Note:** hotice how after external self-transition **StateB** became active. This happened due to state machine exiting from **ParentState_1** and, consequentially, exiting from it's substates too.
 
 ### Conditional transitions
 Sometimes transition should be executed only when a specific condition is met. This could be achieved by setting condition callback and expected value. Transition will be ignored if value returned by callback doesnt match expected one.
@@ -276,7 +323,7 @@ When defining HSM in SCXML format you can also use [<parallel>](https://www.w3.o
 
 ![Parallel in QtCreator](https://github.com/igor-krechetov/hsmcpp/blob/main/doc/wiki/features/wiki_features_parallel_qtcreator.png)
 
-  **Note:* it's important to understand that all transitions and callbacks are executed on a single thread. If you need actual parallel execution of multiple state machines then you would need to create multiple event dispatchers and handle such machines separately.
+  **Note:** it's important to understand that all transitions and callbacks are executed on a single thread. If you need actual parallel execution of multiple state machines then you would need to create multiple event dispatchers and handle such machines separately.
 
 
 # Substates
@@ -347,7 +394,7 @@ Two types of history are supported:
 * shallow
 * deep
 
-  **Note:* it's important to keep in mind, that when restoring history all corresponding callbacks will be called (on enter, on state, on exit).
+  **Note:** it's important to keep in mind, that when restoring history all corresponding callbacks will be called (on enter, on state, on exit).
 
 ## Shallow history
 Shallow history pseudostate represents the most recent active substate of its parent state (but not the substates of that substate). A composite state can have at most one shallow history vertex. A transition coming into the shallow history state is equivalent to a transition coming into the most recent active substate of a state. The entry action of the state represented by the shallow history is performed.
